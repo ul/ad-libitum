@@ -27,23 +27,24 @@
         (do ([channel 0 (+ channel 1)])
             ((= channel *channels*) 0)
           (channel-set! lines (make-flvector line-size 0.0)))
-        (~<
-         (when (zero? channel)
-           (set! cursor (fxmodulo (fx+ cursor 1) line-size)))
-         (let ([line (channel-ref lines)]
-               [x (<~ signal)]
-               [delay (-> (<~ delay)
-                          (* *sample-rate*)
-                          (inexact)
-                          (clamp 1.0 max-delay)
-                          (flround)
-                          (flonum->fixnum))]
-               [feedback (<~ feedback)])
-           (let* ([i (fxmodulo (fx- cursor delay) line-size)]
-                  [y (flvector-ref line i)]
-                  [z (inexact (+ x (* feedback y)))])
-             (flvector-set! line cursor z)
-             z))))))
+        (cached
+         (~<
+          (when (zero? channel)
+            (set! cursor (fxmodulo (fx+ cursor 1) line-size)))
+          (let ([line (channel-ref lines)]
+                [x (<~ signal)]
+                [delay (-> (<~ delay)
+                           (* *sample-rate*)
+                           (inexact)
+                           (clamp 1.0 max-delay)
+                           (flround)
+                           (flonum->fixnum))]
+                [feedback (<~ feedback)])
+            (let* ([i (fxmodulo (fx- cursor delay) line-size)]
+                   [y (flvector-ref line i)]
+                   [z (inexact (+ x (* feedback y)))])
+              (flvector-set! line cursor z)
+              z)))))))
   
   (define echo (make-echo *max-line-duration-fast*))
   (define echo* (make-echo *max-line-duration-slow*))
@@ -56,12 +57,13 @@
   
   (define (lpf frequency x)
     (let ([ys (make-channel-vector 0.0)])
-      (~<
-       (let* ([y-1 (channel-ref ys)]
-              [α (lpf-frequency->α (<~ frequency))])
-         (let ([y (fl+ y-1 (fl* α (fl- (->fl (<~ x)) y-1)))])
-           (channel-set! ys y)
-           y)))))
+      (cached
+       (~<
+        (let* ([y-1 (channel-ref ys)]
+               [α (lpf-frequency->α (<~ frequency))])
+          (let ([y (fl+ y-1 (fl* α (fl- (->fl (<~ x)) y-1)))])
+            (channel-set! ys y)
+            y))))))
   ;; </lpf>
 
   ;; <hpf>
@@ -72,15 +74,16 @@
   (define (hpf frequency x)
     (let ([xs (make-channel-vector 0.0)]
           [ys (make-channel-vector 0.0)])
-      (~<
-       (let ([x-1 (channel-ref xs)]
-             [y-1 (channel-ref ys)]
-             [x (->fl (<~ x))]
-             [α (hpf-frequency->α (<~ frequency))])
-         (let ([y (fl* α (fl+ y-1 (fl- x x-1)))])
-           (channel-set! xs x)
-           (channel-set! ys y)
-           y)))))
+      (cached
+       (~<
+        (let ([x-1 (channel-ref xs)]
+              [y-1 (channel-ref ys)]
+              [x (->fl (<~ x))]
+              [α (hpf-frequency->α (<~ frequency))])
+          (let ([y (fl* α (fl+ y-1 (fl- x x-1)))])
+            (channel-set! xs x)
+            (channel-set! ys y)
+            y))))))
   ;; </hpf>
 
   ;; <make-biquad-filter>
@@ -98,40 +101,41 @@
         (do ([channel 0 (+ channel 1)])
             ((= channel *channels*))
           (channel-set! coefficients (make-flvector 5 0.0)))
-        (~<
-         (let ([x (->fl (<~ x))]
-               [Q (<~ Q)]
-               [frequency (<~ frequency)]
-               [c (channel-ref coefficients)])
-           (unless (and (eqv? Q (channel-ref Qs))
-                        (eqv? frequency (channel-ref frequencies)))
-             (let* ([ω (fl* (->fl frequency) *sample-angular-period*)]
-                    [sin-ω (flsin ω)]
-                    [cos-ω (flcos ω)]
-                    [α (fl/ sin-ω (fl* 2.0 (->fl Q)))])
-               (let-values ([(b0 b1 b2 a0 a1 a2) (make-coefficients sin-ω cos-ω α)])
-                 (let ([a0⁻¹ (fl/ a0)])
-                   (flvector-set! c 0 (fl* b0 a0⁻¹))
-                   (flvector-set! c 1 (fl* b1 a0⁻¹))
-                   (flvector-set! c 2 (fl* b2 a0⁻¹))
-                   (flvector-set! c 3 (fl* a1 a0⁻¹))
-                   (flvector-set! c 4 (fl* a2 a0⁻¹)))))
-             (channel-set! Qs Q)
-             (channel-set! frequencies frequency))
-           (let* ([x-1 (channel-ref xs-1)]
-                  [x-2 (channel-ref xs-2)]
-                  [y-1 (channel-ref ys-1)]
-                  [y-2 (channel-ref ys-2)]
-                  [y (fl- (fl+ (fl* (flvector-ref c 0) x)
-                               (fl* (flvector-ref c 1) x-1)
-                               (fl* (flvector-ref c 2) x-2))
-                          (fl* (flvector-ref c 3) y-1)
-                          (fl* (flvector-ref c 4) y-2))])
-             (channel-set! xs-1 x)
-             (channel-set! xs-2 x-1)
-             (channel-set! ys-1 y)
-             (channel-set! ys-2 y-1)
-             y))))))
+        (cached
+         (~<
+          (let ([x (->fl (<~ x))]
+                [Q (<~ Q)]
+                [frequency (<~ frequency)]
+                [c (channel-ref coefficients)])
+            (unless (and (eqv? Q (channel-ref Qs))
+                         (eqv? frequency (channel-ref frequencies)))
+              (let* ([ω (fl* (->fl frequency) *sample-angular-period*)]
+                     [sin-ω (flsin ω)]
+                     [cos-ω (flcos ω)]
+                     [α (fl/ sin-ω (fl* 2.0 (->fl Q)))])
+                (let-values ([(b0 b1 b2 a0 a1 a2) (make-coefficients sin-ω cos-ω α)])
+                  (let ([a0⁻¹ (fl/ a0)])
+                    (flvector-set! c 0 (fl* b0 a0⁻¹))
+                    (flvector-set! c 1 (fl* b1 a0⁻¹))
+                    (flvector-set! c 2 (fl* b2 a0⁻¹))
+                    (flvector-set! c 3 (fl* a1 a0⁻¹))
+                    (flvector-set! c 4 (fl* a2 a0⁻¹)))))
+              (channel-set! Qs Q)
+              (channel-set! frequencies frequency))
+            (let* ([x-1 (channel-ref xs-1)]
+                   [x-2 (channel-ref xs-2)]
+                   [y-1 (channel-ref ys-1)]
+                   [y-2 (channel-ref ys-2)]
+                   [y (fl- (fl+ (fl* (flvector-ref c 0) x)
+                                (fl* (flvector-ref c 1) x-1)
+                                (fl* (flvector-ref c 2) x-2))
+                           (fl* (flvector-ref c 3) y-1)
+                           (fl* (flvector-ref c 4) y-2))])
+              (channel-set! xs-1 x)
+              (channel-set! xs-2 x-1)
+              (channel-set! ys-1 y)
+              (channel-set! ys-2 y-1)
+              y)))))))
   ;; </make-biquad-filter>
 
   ;; <biquad-lpf>

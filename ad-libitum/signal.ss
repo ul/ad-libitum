@@ -3,7 +3,7 @@
   (export signal ~< <~ define-signal define~
           make-channel-vector channel-ref channel-set!
           constant silence ∅ unit
-          mono
+          mono cached
           live-signal live-value
           signal-sum signal-prod signal-diff signal-div
           +~ *~ -~ /~ ∑ ∏ mix pan phase->interval amplitude->phase)
@@ -81,6 +81,20 @@
          (set! x (<~ signal)))
        x)))
   ;; </mono>
+
+  ;; <cached>
+  (define (cached signal)
+    (let ([times (make-flvector *channels* +nan.0)]
+          [samples (make-channel-vector 0.0)])
+      (~<
+       (let ([t (->fl time)])
+         (if (fl= t (flvector-ref times channel))
+             (channel-ref samples)
+             (let ([sample (<~ signal)])
+               (flvector-set! times channel t)
+               (channel-set! samples sample)
+               sample))))))
+  ;; </cached>
 
   ;; <live-signal>
   (define~ (live-signal symbol) (<~ (top-level-value symbol)))

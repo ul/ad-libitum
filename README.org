@@ -1151,13 +1151,50 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
   ;; </mono>
 #+END_SRC
 
-   The same caveat applies to most stateful signals (=mono=, =window=, filters,
-   =echo=, =transition=; =dynamic-phasor= below is protected): each assumes to be called exactly
-   once per sample per channel, with channels in order. If two consumers share
-   the same stateful signal instance, it advances twice per sample. Build a
-   separate instance per consumer instead.
+   Signal is a function of time, so it's natural to use the same signal in
+   several places, e.g. =(+~ dry (echo delay feedback dry))=. That's fine for
+   pure signals, but a stateful one (filters, =echo=, =window=) advances its
+   state on every call, and being called twice per sample it would run twice as
+   fast. =cached= protects such signal: it remembers the last time and sample
+   per channel, and when asked for the same time again returns that sample
+   instead of calling signal once more.
 
-   Let's use it in our phasor signal. Phasor is used so frequently that we want
+   The check runs for every sample of every stateful signal, so times are kept
+   in =flvector= and compared with =fl==, which is noticeably cheaper than
+   generic =eqv?= on boxed flonums. =+nan.0= isn't equal to anything, so the
+   first call is never mistaken for a repeated one. Samples are kept in a
+   regular vector, because signal could return anything.
+
+#+NAME: cached
+#+BEGIN_SRC scheme
+  ;; <cached>
+  (define (cached signal)
+    (let ([times (make-flvector *channels* +nan.0)]
+          [samples (make-channel-vector 0.0)])
+      (~<
+       (let ([t (->fl time)])
+         (if (fl= t (flvector-ref times channel))
+             (channel-ref samples)
+             (let ([sample (<~ signal)])
+               (flvector-set! times channel t)
+               (channel-set! samples sample)
+               sample))))))
+  ;; </cached>
+#+END_SRC
+
+   Stateful signals from the standard library are already wrapped in it, and
+   it's a good habit for your own ones. It's also handy for an expensive pure
+   signal used in several places. Other caveats remain:
+
+   - Stateful signal still assumes to be called for every sample, and some of
+     them (=mono=, =window=, =echo=) for channel 0 first.
+   - =delay= asks a signal for the past time, which for a stateful signal is
+     just another call advancing its state. Delay a pure signal, or use =echo=
+     which keeps the history itself.
+   - =noise:white= is deliberately not cached: every use of it is a separate
+     noise source, uncorrelated with others.
+
+   Let's use =<~= in our phasor signal. Phasor is used so frequently that we want
    to provide a small optimization for the case when frequency is known to be
    constant.
 
@@ -1612,13 +1649,14 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
       (do-ec (: i *channels*)
              (vector-set! windows i (make-vector N 0.0)))
       (values
-       (~<
-        (when (zero? channel)
-          (set! cursor (mod (+ cursor 1) N)))
-        (let ([sample (<~ signal)]
-              [window (channel-ref windows)])
-          (vector-set! window cursor sample)
-          sample))
+       (cached
+        (~<
+         (when (zero? channel)
+           (set! cursor (mod (+ cursor 1) N)))
+         (let ([sample (<~ signal)]
+               [window (channel-ref windows)])
+           (vector-set! window cursor sample)
+           sample)))
        (λ () windows))))
   ;; </window>
 #+END_SRC
@@ -1660,23 +1698,24 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
         (do ([channel 0 (+ channel 1)])
             ((= channel *channels*) 0)
           (channel-set! lines (make-flvector line-size 0.0)))
-        (~<
-         (when (zero? channel)
-           (set! cursor (fxmodulo (fx+ cursor 1) line-size)))
-         (let ([line (channel-ref lines)]
-               [x (<~ signal)]
-               [delay (-> (<~ delay)
-                          (* *sample-rate*)
-                          (inexact)
-                          (clamp 1.0 max-delay)
-                          (flround)
-                          (flonum->fixnum))]
-               [feedback (<~ feedback)])
-           (let* ([i (fxmodulo (fx- cursor delay) line-size)]
-                  [y (flvector-ref line i)]
-                  [z (inexact (+ x (* feedback y)))])
-             (flvector-set! line cursor z)
-             z))))))
+        (cached
+         (~<
+          (when (zero? channel)
+            (set! cursor (fxmodulo (fx+ cursor 1) line-size)))
+          (let ([line (channel-ref lines)]
+                [x (<~ signal)]
+                [delay (-> (<~ delay)
+                           (* *sample-rate*)
+                           (inexact)
+                           (clamp 1.0 max-delay)
+                           (flround)
+                           (flonum->fixnum))]
+                [feedback (<~ feedback)])
+            (let* ([i (fxmodulo (fx- cursor delay) line-size)]
+                   [y (flvector-ref line i)]
+                   [z (inexact (+ x (* feedback y)))])
+              (flvector-set! line cursor z)
+              z)))))))
 
   (define echo (make-echo *max-line-duration-fast*))
   (define echo* (make-echo *max-line-duration-slow*))
@@ -1692,12 +1731,13 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
 
   (define (lpf frequency x)
     (let ([ys (make-channel-vector 0.0)])
-      (~<
-       (let* ([y-1 (channel-ref ys)]
-              [α (lpf-frequency->α (<~ frequency))])
-         (let ([y (fl+ y-1 (fl* α (fl- (->fl (<~ x)) y-1)))])
-           (channel-set! ys y)
-           y)))))
+      (cached
+       (~<
+        (let* ([y-1 (channel-ref ys)]
+               [α (lpf-frequency->α (<~ frequency))])
+          (let ([y (fl+ y-1 (fl* α (fl- (->fl (<~ x)) y-1)))])
+            (channel-set! ys y)
+            y))))))
   ;; </lpf>
 #+END_SRC
 
@@ -1711,15 +1751,16 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
   (define (hpf frequency x)
     (let ([xs (make-channel-vector 0.0)]
           [ys (make-channel-vector 0.0)])
-      (~<
-       (let ([x-1 (channel-ref xs)]
-             [y-1 (channel-ref ys)]
-             [x (->fl (<~ x))]
-             [α (hpf-frequency->α (<~ frequency))])
-         (let ([y (fl* α (fl+ y-1 (fl- x x-1)))])
-           (channel-set! xs x)
-           (channel-set! ys y)
-           y)))))
+      (cached
+       (~<
+        (let ([x-1 (channel-ref xs)]
+              [y-1 (channel-ref ys)]
+              [x (->fl (<~ x))]
+              [α (hpf-frequency->α (<~ frequency))])
+          (let ([y (fl* α (fl+ y-1 (fl- x x-1)))])
+            (channel-set! xs x)
+            (channel-set! ys y)
+            y))))))
   ;; </hpf>
 #+END_SRC
 
@@ -1750,40 +1791,41 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
         (do ([channel 0 (+ channel 1)])
             ((= channel *channels*))
           (channel-set! coefficients (make-flvector 5 0.0)))
-        (~<
-         (let ([x (->fl (<~ x))]
-               [Q (<~ Q)]
-               [frequency (<~ frequency)]
-               [c (channel-ref coefficients)])
-           (unless (and (eqv? Q (channel-ref Qs))
-                        (eqv? frequency (channel-ref frequencies)))
-             (let* ([ω (fl* (->fl frequency) *sample-angular-period*)]
-                    [sin-ω (flsin ω)]
-                    [cos-ω (flcos ω)]
-                    [α (fl/ sin-ω (fl* 2.0 (->fl Q)))])
-               (let-values ([(b0 b1 b2 a0 a1 a2) (make-coefficients sin-ω cos-ω α)])
-                 (let ([a0⁻¹ (fl/ a0)])
-                   (flvector-set! c 0 (fl* b0 a0⁻¹))
-                   (flvector-set! c 1 (fl* b1 a0⁻¹))
-                   (flvector-set! c 2 (fl* b2 a0⁻¹))
-                   (flvector-set! c 3 (fl* a1 a0⁻¹))
-                   (flvector-set! c 4 (fl* a2 a0⁻¹)))))
-             (channel-set! Qs Q)
-             (channel-set! frequencies frequency))
-           (let* ([x-1 (channel-ref xs-1)]
-                  [x-2 (channel-ref xs-2)]
-                  [y-1 (channel-ref ys-1)]
-                  [y-2 (channel-ref ys-2)]
-                  [y (fl- (fl+ (fl* (flvector-ref c 0) x)
-                               (fl* (flvector-ref c 1) x-1)
-                               (fl* (flvector-ref c 2) x-2))
-                          (fl* (flvector-ref c 3) y-1)
-                          (fl* (flvector-ref c 4) y-2))])
-             (channel-set! xs-1 x)
-             (channel-set! xs-2 x-1)
-             (channel-set! ys-1 y)
-             (channel-set! ys-2 y-1)
-             y))))))
+        (cached
+         (~<
+          (let ([x (->fl (<~ x))]
+                [Q (<~ Q)]
+                [frequency (<~ frequency)]
+                [c (channel-ref coefficients)])
+            (unless (and (eqv? Q (channel-ref Qs))
+                         (eqv? frequency (channel-ref frequencies)))
+              (let* ([ω (fl* (->fl frequency) *sample-angular-period*)]
+                     [sin-ω (flsin ω)]
+                     [cos-ω (flcos ω)]
+                     [α (fl/ sin-ω (fl* 2.0 (->fl Q)))])
+                (let-values ([(b0 b1 b2 a0 a1 a2) (make-coefficients sin-ω cos-ω α)])
+                  (let ([a0⁻¹ (fl/ a0)])
+                    (flvector-set! c 0 (fl* b0 a0⁻¹))
+                    (flvector-set! c 1 (fl* b1 a0⁻¹))
+                    (flvector-set! c 2 (fl* b2 a0⁻¹))
+                    (flvector-set! c 3 (fl* a1 a0⁻¹))
+                    (flvector-set! c 4 (fl* a2 a0⁻¹)))))
+              (channel-set! Qs Q)
+              (channel-set! frequencies frequency))
+            (let* ([x-1 (channel-ref xs-1)]
+                   [x-2 (channel-ref xs-2)]
+                   [y-1 (channel-ref ys-1)]
+                   [y-2 (channel-ref ys-2)]
+                   [y (fl- (fl+ (fl* (flvector-ref c 0) x)
+                                (fl* (flvector-ref c 1) x-1)
+                                (fl* (flvector-ref c 2) x-2))
+                           (fl* (flvector-ref c 3) y-1)
+                           (fl* (flvector-ref c 4) y-2))])
+              (channel-set! xs-1 x)
+              (channel-set! xs-2 x-1)
+              (channel-set! ys-1 y)
+              (channel-set! ys-2 y-1)
+              y)))))))
   ;; </make-biquad-filter>
 #+END_SRC
 
@@ -2212,7 +2254,7 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
     (export signal ~< <~ define-signal define~
             make-channel-vector channel-ref channel-set!
             constant silence ∅ unit
-            mono
+            mono cached
             live-signal live-value
             signal-sum signal-prod signal-diff signal-div
             +~ *~ -~ /~ ∑ ∏ mix pan phase->interval amplitude->phase)
@@ -2226,6 +2268,7 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
     <<unit>>
     <<deref-signal>>
     <<mono>>
+    <<cached>>
     <<live-signal>>
     <<live-value>>
     <<signal-operators>>
@@ -2607,7 +2650,8 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
 #+BEGIN_SRC  scheme :tangle ad-libitum/test-filter.ss :noweb yes :mkdirp yes :paddle no
   (load "ad-libitum/test-runner.ss")
 
-  (import (prefix (ad-libitum filter) filter:))
+  (import (prefix (ad-libitum filter) filter:)
+          (prefix (ad-libitum control) ctrl:))
 
   (test-group
    "filter"
@@ -2671,6 +2715,45 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
                               (render (filter:biquad-lpf (constant 2.0) sweep x) 4410)
                               (reference-lpf (constant 2.0) sweep x 4410))
        1e-9)))
+
+  (test-group
+   "shared stateful signals"
+
+   (define x (~< (if (< (mod time 0.01) 0.005) 1.0 -1.0)))
+
+   ;; `make' builds a fresh instance on every call, so one instance used
+   ;; twice could be compared with another one used once and doubled
+   (define (shared-vs-doubled make)
+     (let ([f (make)] [g (make)])
+       (vector-max-difference difference
+                              (render (+~ f f) 2000)
+                              (render (*~ g (constant 2.0)) 2000))))
+
+   (for-each
+    (λ (name make)
+      (test-approximate name 0.0 (shared-vs-doubled make) 1e-12))
+    '("shared lpf" "shared hpf" "shared biquad-lpf" "shared biquad-hpf" "shared echo")
+    (list (λ () (filter:lpf (constant 200.0) x))
+          (λ () (filter:hpf (constant 200.0) x))
+          (λ () (filter:biquad-lpf (constant 2.0) (constant 800.0) x))
+          (λ () (filter:biquad-hpf (constant 2.0) (constant 800.0) x))
+          (λ () (filter:echo (constant 0.003) (constant 0.5) x))))
+
+   ;; window passes samples through, its state is the recorded window
+   (let-values ([(shared shared-windows) (ctrl:window 0.01 x)]
+                [(single single-windows) (ctrl:window 0.01 x)])
+     (render (+~ shared shared) 2000)
+     (render single 2000)
+     (test-equal "shared window records every sample once"
+                 (vector-ref (single-windows) 0)
+                 (vector-ref (shared-windows) 0)))
+
+   (let* ([calls 0]
+          [s (cached (~< (set! calls (+ calls 1)) time))])
+     (s 0.5 0) (s 0.5 0) (s 0.5 1) (s 0.5 1) (s 0.6 0)
+     (test-equal "cached calls signal once per time and channel" 3 calls)
+     (test-approximate "cached keeps the last sample per channel" 0.5 (s 0.5 1) 1e-12)
+     (test-equal "cached reused the sample" 3 calls)))
 
   (finish-tests)
 #+END_SRC

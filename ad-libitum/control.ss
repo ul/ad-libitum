@@ -42,13 +42,14 @@
       (do-ec (: i *channels*)
              (vector-set! windows i (make-vector N 0.0)))
       (values
-       (~<
-        (when (zero? channel)
-          (set! cursor (mod (+ cursor 1) N)))
-        (let ([sample (<~ signal)]
-              [window (channel-ref windows)])
-          (vector-set! window cursor sample)
-          sample))
+       (cached
+        (~<
+         (when (zero? channel)
+           (set! cursor (mod (+ cursor 1) N)))
+         (let ([sample (<~ signal)]
+               [window (channel-ref windows)])
+           (vector-set! window cursor sample)
+           sample)))
        (λ () windows))))
   ;; </window>
 

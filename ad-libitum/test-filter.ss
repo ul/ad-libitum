@@ -1,6 +1,7 @@
 (load "ad-libitum/test-runner.ss")
 
-(import (prefix (ad-libitum filter) filter:))
+(import (prefix (ad-libitum filter) filter:)
+        (prefix (ad-libitum control) ctrl:))
 
 (test-group
  "filter"
@@ -64,5 +65,44 @@
                             (render (filter:biquad-lpf (constant 2.0) sweep x) 4410)
                             (reference-lpf (constant 2.0) sweep x 4410))
      1e-9)))
+
+(test-group
+ "shared stateful signals"
+
+ (define x (~< (if (< (mod time 0.01) 0.005) 1.0 -1.0)))
+
+ ;; `make' builds a fresh instance on every call, so one instance used
+ ;; twice could be compared with another one used once and doubled
+ (define (shared-vs-doubled make)
+   (let ([f (make)] [g (make)])
+     (vector-max-difference difference
+                            (render (+~ f f) 2000)
+                            (render (*~ g (constant 2.0)) 2000))))
+
+ (for-each
+  (λ (name make)
+    (test-approximate name 0.0 (shared-vs-doubled make) 1e-12))
+  '("shared lpf" "shared hpf" "shared biquad-lpf" "shared biquad-hpf" "shared echo")
+  (list (λ () (filter:lpf (constant 200.0) x))
+        (λ () (filter:hpf (constant 200.0) x))
+        (λ () (filter:biquad-lpf (constant 2.0) (constant 800.0) x))
+        (λ () (filter:biquad-hpf (constant 2.0) (constant 800.0) x))
+        (λ () (filter:echo (constant 0.003) (constant 0.5) x))))
+
+ ;; window passes samples through, its state is the recorded window
+ (let-values ([(shared shared-windows) (ctrl:window 0.01 x)]
+              [(single single-windows) (ctrl:window 0.01 x)])
+   (render (+~ shared shared) 2000)
+   (render single 2000)
+   (test-equal "shared window records every sample once"
+               (vector-ref (single-windows) 0)
+               (vector-ref (shared-windows) 0)))
+
+ (let* ([calls 0]
+        [s (cached (~< (set! calls (+ calls 1)) time))])
+   (s 0.5 0) (s 0.5 0) (s 0.5 1) (s 0.5 1) (s 0.6 0)
+   (test-equal "cached calls signal once per time and channel" 3 calls)
+   (test-approximate "cached keeps the last sample per channel" 0.5 (s 0.5 1) 1e-12)
+   (test-equal "cached reused the sample" 3 calls)))
 
 (finish-tests)
