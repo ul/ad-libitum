@@ -82,7 +82,8 @@
     (* a a Δx))
   
   (define (quartic-curve a Δx)
-    (* (expt a 4.0) Δx))
+    (let ([a² (* a a)])
+      (* a² a² Δx)))
   
   (define instant-transition (cut transition instant-curve unit <>))
   (define linear-transition (cut transition linear-curve <> <>))

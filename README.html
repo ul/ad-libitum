@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-08 Tue 13:33 -->
+<!-- 2026-12-08 Tue 15:47 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Ad Libitum</title>
@@ -208,73 +208,73 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#orge1f371f">1. Getting Started</a>
+<li><a href="#orgcab11b6">1. Getting Started</a>
 <ul>
-<li><a href="#orgb225eb4">1.1. Chez Scheme</a>
+<li><a href="#org822d589">1.1. Chez Scheme</a>
 <ul>
-<li><a href="#org126a80e">1.1.1. Clone Chez Scheme repository</a></li>
-<li><a href="#org2264966">1.1.2. Configure, build and install Chez Scheme</a></li>
-<li><a href="#org186e4d4">1.1.3. Test it's working</a></li>
+<li><a href="#orga408dc5">1.1.1. Clone Chez Scheme repository</a></li>
+<li><a href="#orgc93c1d7">1.1.2. Configure, build and install Chez Scheme</a></li>
+<li><a href="#org52e339a">1.1.3. Test it's working</a></li>
 </ul>
 </li>
-<li><a href="#org8c37afc">1.2. libsoundio</a></li>
-<li><a href="#org5165ffe">1.3. PortMidi</a></li>
-<li><a href="#orga4a4d5e">1.4. Ad Libitum itself</a>
+<li><a href="#org6a87f4c">1.2. libsoundio</a></li>
+<li><a href="#org2156338">1.3. PortMidi</a></li>
+<li><a href="#orgf68c168">1.4. Ad Libitum itself</a>
 <ul>
-<li><a href="#orgd6d01c9">1.4.1. Install</a></li>
-<li><a href="#orgcd6f0df">1.4.2. Test</a></li>
-<li><a href="#orgd193825">1.4.3. Play</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li><a href="#org592610d">2. Contribution</a></li>
-<li><a href="#org49f0883">3. License</a></li>
-<li><a href="#orgefe5740">4. Kernel</a>
-<ul>
-<li><a href="#orgcd10e9b">4.1. Sound I/O</a></li>
-<li><a href="#org530946b">4.2. Scheduler</a>
-<ul>
-<li><a href="#orge73348e">4.2.1. Pairing Heap</a></li>
-</ul>
-</li>
-<li><a href="#org67e2768">4.3. Remote REPL</a>
-<ul>
-<li><a href="#orgae921ae">4.3.1. Blocking vs Async sockets</a></li>
-<li><a href="#org2c552b0">4.3.2. Open socket</a></li>
-<li><a href="#org6c8c17b">4.3.3. Accept connections</a></li>
-<li><a href="#orgf23889b">4.3.4. Spawn remote REPL</a></li>
-<li><a href="#org8f63ec3">4.3.5. Start REPL server</a></li>
+<li><a href="#org1bbac51">1.4.1. Install</a></li>
+<li><a href="#orgfd9528b">1.4.2. Test</a></li>
+<li><a href="#orgb7ecc14">1.4.3. Play</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#orgec35d99">5. Core</a>
+<li><a href="#orga934d63">2. Contribution</a></li>
+<li><a href="#org7ad0a56">3. License</a></li>
+<li><a href="#orgb70da45">4. Kernel</a>
 <ul>
-<li><a href="#orgc205e9b">5.1. Math</a></li>
-<li><a href="#orga62f2e7">5.2. Generators</a></li>
-<li><a href="#org7017c1f">5.3. Envelopes</a>
+<li><a href="#org10cf8e7">4.1. Sound I/O</a></li>
+<li><a href="#orgd6c3a03">4.2. Scheduler</a>
 <ul>
-<li><a href="#orgfdc8094">5.3.1. ADSR</a></li>
-<li><a href="#org6015c00">5.3.2. Impulse</a></li>
-<li><a href="#orgf440e41">5.3.3. Transition</a></li>
+<li><a href="#org937c42d">4.2.1. Pairing Heap</a></li>
 </ul>
 </li>
-<li><a href="#orgaaf3cca">5.4. Metronome</a></li>
-<li><a href="#orgc1795e3">5.5. Control signals</a></li>
-</ul>
-</li>
-<li><a href="#org97251f4">6. Std</a>
+<li><a href="#org8cbaf59">4.3. Remote REPL</a>
 <ul>
-<li><a href="#org2d7190f">6.1. FFT</a></li>
-<li><a href="#orgf48352d">6.2. Filters</a></li>
-<li><a href="#orga4c1a57">6.3. Instruments</a></li>
-<li><a href="#orga76d24a">6.4. Scales</a></li>
-<li><a href="#org023b00b">6.5. Rhythm</a></li>
-<li><a href="#org2149dfe">6.6. MIDI</a></li>
+<li><a href="#org07464b6">4.3.1. Blocking vs Async sockets</a></li>
+<li><a href="#orgc629a89">4.3.2. Open socket</a></li>
+<li><a href="#org792419a">4.3.3. Accept connections</a></li>
+<li><a href="#orgd5cccfb">4.3.4. Spawn remote REPL</a></li>
+<li><a href="#org12cdebf">4.3.5. Start REPL server</a></li>
 </ul>
 </li>
-<li><a href="#orgdedbe3a">7. Misc</a></li>
+</ul>
+</li>
+<li><a href="#orga3e89b0">5. Core</a>
+<ul>
+<li><a href="#org72ca694">5.1. Math</a></li>
+<li><a href="#org669b5f2">5.2. Generators</a></li>
+<li><a href="#org090f35a">5.3. Envelopes</a>
+<ul>
+<li><a href="#org702fd6b">5.3.1. ADSR</a></li>
+<li><a href="#orgff79d18">5.3.2. Impulse</a></li>
+<li><a href="#org119de86">5.3.3. Transition</a></li>
+</ul>
+</li>
+<li><a href="#org4e5eb6e">5.4. Metronome</a></li>
+<li><a href="#orgd0da031">5.5. Control signals</a></li>
+</ul>
+</li>
+<li><a href="#orgf3b4688">6. Std</a>
+<ul>
+<li><a href="#org8030297">6.1. FFT</a></li>
+<li><a href="#orga36b3dc">6.2. Filters</a></li>
+<li><a href="#org9c482bc">6.3. Instruments</a></li>
+<li><a href="#org9f8da2f">6.4. Scales</a></li>
+<li><a href="#org1c523ab">6.5. Rhythm</a></li>
+<li><a href="#org1fa1e40">6.6. MIDI</a></li>
+</ul>
+</li>
+<li><a href="#org524c02d">7. Misc</a></li>
 </ul>
 </div>
 </div>
@@ -285,8 +285,8 @@ The Scheme Live Coding Environment. Built on Chez Scheme and libsoundio.
 <p>
 You might want to read this file here <a href="http://ul.mantike.pro/ad-libitum/README.html">http://ul.mantike.pro/ad-libitum/README.html</a>
 </p>
-<div id="outline-container-orge1f371f" class="outline-2">
-<h2 id="orge1f371f"><span class="section-number-2">1.</span> Getting Started</h2>
+<div id="outline-container-orgcab11b6" class="outline-2">
+<h2 id="orgcab11b6"><span class="section-number-2">1.</span> Getting Started</h2>
 <div class="outline-text-2" id="text-1">
 <p>
 This guide describes initial setup required to produce your first piece of
@@ -297,8 +297,8 @@ Libitum dependencies is that it should be easy to port it to Linux and
 moderately hard (but possible) to Windows.
 </p>
 </div>
-<div id="outline-container-orgb225eb4" class="outline-3">
-<h3 id="orgb225eb4"><span class="section-number-3">1.1.</span> Chez Scheme</h3>
+<div id="outline-container-org822d589" class="outline-3">
+<h3 id="org822d589"><span class="section-number-3">1.1.</span> Chez Scheme</h3>
 <div class="outline-text-3" id="text-1-1">
 <p>
 First, you need Chez Scheme itself. Ad Libitum requires threaded version (the
@@ -320,8 +320,8 @@ Any threaded Chez Scheme package works, e.g. Nix:
 Or build it from source if you don't want to install x11 dependency:
 </p>
 </div>
-<div id="outline-container-org126a80e" class="outline-4">
-<h4 id="org126a80e"><span class="section-number-4">1.1.1.</span> Clone Chez Scheme repository</h4>
+<div id="outline-container-orga408dc5" class="outline-4">
+<h4 id="orga408dc5"><span class="section-number-4">1.1.1.</span> Clone Chez Scheme repository</h4>
 <div class="outline-text-4" id="text-1-1-1">
 <div class="org-src-container">
 <pre class="src src-shell"><code>git clone https://github.com/cisco/ChezScheme.git
@@ -330,8 +330,8 @@ Or build it from source if you don't want to install x11 dependency:
 </div>
 </div>
 </div>
-<div id="outline-container-org2264966" class="outline-4">
-<h4 id="org2264966"><span class="section-number-4">1.1.2.</span> Configure, build and install Chez Scheme</h4>
+<div id="outline-container-orgc93c1d7" class="outline-4">
+<h4 id="orgc93c1d7"><span class="section-number-4">1.1.2.</span> Configure, build and install Chez Scheme</h4>
 <div class="outline-text-4" id="text-1-1-2">
 <div class="org-src-container">
 <pre class="src src-shell"><code>./configure --disable-x11
@@ -341,8 +341,8 @@ sudo make install
 </div>
 </div>
 </div>
-<div id="outline-container-org186e4d4" class="outline-4">
-<h4 id="org186e4d4"><span class="section-number-4">1.1.3.</span> Test it's working</h4>
+<div id="outline-container-org52e339a" class="outline-4">
+<h4 id="org52e339a"><span class="section-number-4">1.1.3.</span> Test it's working</h4>
 <div class="outline-text-4" id="text-1-1-3">
 <p>
 Run <code>scheme</code> from terminal and try to evaluate simple expression:
@@ -362,8 +362,8 @@ Copyright 1984-2026 Cisco Systems, Inc.
 </div>
 </div>
 </div>
-<div id="outline-container-org8c37afc" class="outline-3">
-<h3 id="org8c37afc"><span class="section-number-3">1.2.</span> libsoundio</h3>
+<div id="outline-container-org6a87f4c" class="outline-3">
+<h3 id="org6a87f4c"><span class="section-number-3">1.2.</span> libsoundio</h3>
 <div class="outline-text-3" id="text-1-2">
 <p>
 This is library used by Ad Libitum for communication with your computer's
@@ -376,8 +376,8 @@ sound system.
 </div>
 </div>
 </div>
-<div id="outline-container-org5165ffe" class="outline-3">
-<h3 id="org5165ffe"><span class="section-number-3">1.3.</span> PortMidi</h3>
+<div id="outline-container-org2156338" class="outline-3">
+<h3 id="org2156338"><span class="section-number-3">1.3.</span> PortMidi</h3>
 <div class="outline-text-3" id="text-1-3">
 <p>
 You need it if you plan to use MIDI controller.
@@ -389,12 +389,12 @@ You need it if you plan to use MIDI controller.
 </div>
 </div>
 </div>
-<div id="outline-container-orga4a4d5e" class="outline-3">
-<h3 id="orga4a4d5e"><span class="section-number-3">1.4.</span> Ad Libitum itself</h3>
+<div id="outline-container-orgf68c168" class="outline-3">
+<h3 id="orgf68c168"><span class="section-number-3">1.4.</span> Ad Libitum itself</h3>
 <div class="outline-text-3" id="text-1-4">
 </div>
-<div id="outline-container-orgd6d01c9" class="outline-4">
-<h4 id="orgd6d01c9"><span class="section-number-4">1.4.1.</span> Install</h4>
+<div id="outline-container-org1bbac51" class="outline-4">
+<h4 id="org1bbac51"><span class="section-number-4">1.4.1.</span> Install</h4>
 <div class="outline-text-4" id="text-1-4-1">
 <p>
 You need to clone repository and build several helping libraries. Location
@@ -421,8 +421,8 @@ Silicon, Nix), point the dynamic loader to them, e.g. <code>export
 </p>
 </div>
 </div>
-<div id="outline-container-orgcd6f0df" class="outline-4">
-<h4 id="orgcd6f0df"><span class="section-number-4">1.4.2.</span> Test</h4>
+<div id="outline-container-orgfd9528b" class="outline-4">
+<h4 id="orgfd9528b"><span class="section-number-4">1.4.2.</span> Test</h4>
 <div class="outline-text-4" id="text-1-4-2">
 <p>
 Run test suite (it doesn't need audio device):
@@ -451,11 +451,11 @@ Copyright 1984-2026 Cisco Systems, Inc.
 </div>
 </div>
 </div>
-<div id="outline-container-orgd193825" class="outline-4">
-<h4 id="orgd193825"><span class="section-number-4">1.4.3.</span> Play</h4>
+<div id="outline-container-orgb7ecc14" class="outline-4">
+<h4 id="orgb7ecc14"><span class="section-number-4">1.4.3.</span> Play</h4>
 <div class="outline-text-4" id="text-1-4-3">
 <p>
-Run sandbox, start <a href="#org67e2768">4.3</a> server and <code>geiser-connect</code> to
+Run sandbox, start <a href="#org8cbaf59">4.3</a> server and <code>geiser-connect</code> to
 <code>localhost:37146</code>:
 </p>
 
@@ -472,8 +472,8 @@ Run sandbox, start <a href="#org67e2768">4.3</a> server and <code>geiser-connect
 </div>
 </div>
 </div>
-<div id="outline-container-org592610d" class="outline-2">
-<h2 id="org592610d"><span class="section-number-2">2.</span> Contribution</h2>
+<div id="outline-container-orga934d63" class="outline-2">
+<h2 id="orga934d63"><span class="section-number-2">2.</span> Contribution</h2>
 <div class="outline-text-2" id="text-2">
 <p>
 Contribution is more than welcome and highly appreciated! Any small or non-code
@@ -484,26 +484,27 @@ fix is valuable as well, including spelling and grammar.
 Ad Libitum is a literate program: <code>README.org</code> and <code>TTEM.org</code> are the source of
 truth, and <code>*.ss</code> files are tangled from them. Edit Org files, then run <code>make
 tangle</code> (requires <code>./tangle</code>, built with <code>make tangler</code> from <code>tangle.nim</code>, which
-needs <a href="https://nim-lang.org">Nim</a>, and GNU parallel) and <code>make test</code>. <code>make
+needs <a href="https://nim-lang.org">Nim</a>, and GNU parallel) and <code>make test</code> (and
+<code>make bench</code> when touching signal code, see Benchmarks section). <code>make
 export</code> regenerates HTML (requires Emacs with <code>htmlize</code> and <code>org-html-themes</code>
 submodule).
 </p>
 </div>
 </div>
-<div id="outline-container-org49f0883" class="outline-2">
-<h2 id="org49f0883"><span class="section-number-2">3.</span> License</h2>
+<div id="outline-container-org7ad0a56" class="outline-2">
+<h2 id="org7ad0a56"><span class="section-number-2">3.</span> License</h2>
 <div class="outline-text-2" id="text-3">
 <p>
 Ad Libitum is released under the <a href="LICENSE">MIT License</a>.
 </p>
 </div>
 </div>
-<div id="outline-container-orgefe5740" class="outline-2">
-<h2 id="orgefe5740"><span class="section-number-2">4.</span> Kernel</h2>
+<div id="outline-container-orgb70da45" class="outline-2">
+<h2 id="orgb70da45"><span class="section-number-2">4.</span> Kernel</h2>
 <div class="outline-text-2" id="text-4">
 </div>
-<div id="outline-container-orgcd10e9b" class="outline-3">
-<h3 id="orgcd10e9b"><span class="section-number-3">4.1.</span> Sound I/O</h3>
+<div id="outline-container-org10cf8e7" class="outline-3">
+<h3 id="org10cf8e7"><span class="section-number-3">4.1.</span> Sound I/O</h3>
 <div class="outline-text-3" id="text-4-1">
 <p>
 Ad Libitum relies on <code>chez-soundio</code> bindings and high-level wrapper. We are
@@ -529,12 +530,24 @@ second of audio time. The signal keeps being called, so fixing a
 </p>
 
 <p>
+Errors aren't the only way a signal can break. <code>chez-soundio</code> writes samples
+with <code>foreign-set! 'float</code>, which accepts only flonums, and it does so
+outside of our guard: a signal returning an exact number (like <code>(~&lt; 1)</code>),
+<code>#f</code> or void would kill the audio thread for good. So every sample passes
+<code>-&gt;sample</code>: exact reals are converted, non-reals and NaN (typically a filter
+which blew up) are reported and replaced with silence, and everything is
+clipped to [-1, 1], which also turns infinities into something your ears and
+speakers survive. The audio device would clip anyway, so clipping changes
+nothing for well-behaved signals.
+</p>
+
+<p>
 The same small reporting helper is shared by every thread which runs user
 code (audio, scheduler, MIDI):
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgf46ca5a"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;report-error&gt;
+<pre class="src src-scheme" id="orgc54e59f"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;report-error&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">report-error</span> where condition)
   (<span style="font-weight: bold;">guard</span> (_ [else #f])
     (printf <span style="font-style: italic;">"Ad Libitum ~a error: "</span> where)
@@ -557,8 +570,21 @@ to load Ad Libitum without one (e.g. to run tests) set environment variable
 channel count get sensible defaults, and <code>start=/=stop</code> do nothing.
 </p>
 
+<p>
+Audio devices disappear mid-session: an interface gets unplugged, headphones
+run out of battery. <code>chez-soundio</code> notices a failed or silent stream, reopens
+the default output device and carries the audio clock over, so <code>now</code> never
+jumps back and scheduled events keep their order. We only print what
+happened. <code>*sample-rate*</code> and <code>*channels*</code> are fixed at load time, so
+<code>chez-soundio</code> asks the new device for the same sample rate and keeps asking
+our signals for the same channels, giving silence to extra device channels.
+If the new device's sample rate or channel count differ, the message says
+so: wrong sample rate detunes oscillators, and the cure is to restart Ad
+Libitum.
+</p>
+
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgf0ec7f7"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;sound&gt;
+<pre class="src src-scheme" id="orgb46a75f"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;sound&gt;
 </span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*time*</span> 0.0)
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">now</span>) *time*)
 
@@ -571,20 +597,43 @@ channel count get sensible defaults, and <code>start=/=stop</code> do nothing.
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*last-dsp-error-time*</span> -inf.0)
 
+(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">report-dsp-error</span> time condition)
+  (<span style="font-weight: bold;">when</span> (&gt; time (+ *last-dsp-error-time* 1.0))
+    (set! *last-dsp-error-time* time)
+    (report-error <span style="font-style: italic;">"DSP"</span> condition)))
+
+(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">bad-sample-condition</span> x)
+  (condition (make-error)
+             (make-message-condition <span style="font-style: italic;">"signal returned a bad sample"</span>)
+             (make-irritants-condition (list x))))
+
+(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">-&gt;sample</span> time x)
+  (<span style="font-weight: bold;">cond</span>
+   [(flonum? x)
+    (<span style="font-weight: bold;">cond</span>
+     [(fl&lt; x -1.0) -1.0]
+     [(fl&gt; x 1.0) 1.0]
+     [(fl= x x) x]
+     [else (report-dsp-error time (bad-sample-condition x)) 0.0])]
+   [(real? x) (-&gt;sample time (inexact x))]
+   [else (report-dsp-error time (bad-sample-condition x)) 0.0]))
+
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">write-callback</span> time channel)
   (set! *time* time)
-  (<span style="font-weight: bold;">guard</span> (e [else
-             (<span style="font-weight: bold;">when</span> (&gt; time (+ *last-dsp-error-time* 1.0))
-               (set! *last-dsp-error-time* time)
-               (report-error <span style="font-style: italic;">"DSP"</span> e))
-             0.0])
-    (*dsp* time channel)))
+  (-&gt;sample time
+            (<span style="font-weight: bold;">guard</span> (e [else (report-dsp-error time e) 0.0])
+              (*dsp* time channel))))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*no-audio?*</span> (<span style="font-weight: bold;">and</span> (getenv <span style="font-style: italic;">"AD_LIBITUM_NO_AUDIO"</span>) #t))
 
+(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">report-audio</span> message)
+  (<span style="font-weight: bold;">guard</span> (_ [else #f])
+    (printf <span style="font-style: italic;">"Ad Libitum audio: ~a\n"</span> message)
+    (flush-output-port)))
+
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*sound-out*</span>
   (<span style="font-weight: bold;">and</span> (not *no-audio?*)
-       (soundio:open-default-out-stream write-callback)))
+       (soundio:open-default-out-stream write-callback report-audio)))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*sample-rate*</span>
   (<span style="font-weight: bold;">if</span> *sound-out* (soundio:sample-rate *sound-out*) 44100))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*channels*</span>
@@ -597,8 +646,8 @@ channel count get sensible defaults, and <code>start=/=stop</code> do nothing.
 </div>
 </div>
 </div>
-<div id="outline-container-org530946b" class="outline-3">
-<h3 id="org530946b"><span class="section-number-3">4.2.</span> Scheduler</h3>
+<div id="outline-container-orgd6c3a03" class="outline-3">
+<h3 id="orgd6c3a03"><span class="section-number-3">4.2.</span> Scheduler</h3>
 <div class="outline-text-3" id="text-4-2">
 <p>
 Much of music is about time. Before we produce any single sample of wave, we
@@ -620,7 +669,7 @@ execution at some point in future.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org812fccb"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scheduler-interface&gt;
+<pre class="src src-scheme" id="orgdb1a234"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scheduler-interface&gt;
 </span><span style="font-weight: bold; text-decoration: underline;">&lt;&lt;now&gt;&gt;</span>
 <span style="font-weight: bold; text-decoration: underline;">&lt;&lt;schedule&gt;&gt;</span>
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/scheduler-interface&gt;</span>
@@ -633,7 +682,7 @@ have two other basic methods:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org6fb010b"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scheduler-interface&gt;
+<pre class="src src-scheme" id="org50ae5d3"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scheduler-interface&gt;
 </span><span style="font-weight: bold; text-decoration: underline;">&lt;&lt;start-scheduler&gt;&gt;</span>
 <span style="font-weight: bold; text-decoration: underline;">&lt;&lt;stop-scheduler&gt;&gt;</span>
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/scheduler-interface&gt;</span>
@@ -662,7 +711,7 @@ clock.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgf9d1ceb"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scheduler-record&gt;
+<pre class="src src-scheme" id="org8586fa4"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scheduler-record&gt;
 </span>(<span style="font-weight: bold;">define-record-type</span> scheduler
   (fields now (mutable queue) resolution (mutable token) mutex))
 
@@ -687,7 +736,7 @@ Let's implement scheduler interface.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org6d88500"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;now&gt;
+<pre class="src src-scheme" id="org81f020a"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;now&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">now</span> scheduler) ((scheduler-now scheduler)))
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/now&gt;</span>
 </code></pre>
@@ -699,7 +748,7 @@ Event queue accepts events which must have <code>f</code> with its
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org15a0562"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;event-record&gt;
+<pre class="src src-scheme" id="orga81270c"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;event-record&gt;
 </span>(<span style="font-weight: bold;">define-record-type</span> event
   (fields time f args))
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/event-record&gt;</span>
@@ -707,7 +756,7 @@ Event queue accepts events which must have <code>f</code> with its
 </div>
 
 <p>
-For <code>queue</code> we need some heap implementation, I'm going to jump into <a href="#orge73348e">4.2.1</a>!
+For <code>queue</code> we need some heap implementation, I'm going to jump into <a href="#org937c42d">4.2.1</a>!
 </p>
 
 <p>
@@ -721,7 +770,7 @@ record by itself) to unclutter user code.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgfc600bf"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;schedule&gt;
+<pre class="src src-scheme" id="org21b287b"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;schedule&gt;
 </span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">schedule</span>
   (<span style="font-weight: bold;">case-lambda</span>
     [(scheduler event)
@@ -756,7 +805,7 @@ to schedule something.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgd63732d"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scheduler-process-events&gt;
+<pre class="src src-scheme" id="orge1d9182"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scheduler-process-events&gt;
 </span><span style="font-weight: bold; text-decoration: underline;">&lt;&lt;report-error&gt;&gt;</span>
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">pop-expired-event!</span> scheduler time)
@@ -792,7 +841,7 @@ dropping the token which I used to call "poison pill".
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org73d6829"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;stop-scheduler&gt;
+<pre class="src src-scheme" id="orge7e89a6"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;stop-scheduler&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">stop-scheduler</span> scheduler)
   (scheduler-token-set! scheduler #f))
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/stop-scheduler&gt;</span>
@@ -815,7 +864,7 @@ replaces the old thread instead of running two loops side by side.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org021916f"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;start-scheduler&gt;
+<pre class="src src-scheme" id="orgd0471cd"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;start-scheduler&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">start-scheduler</span> scheduler)
   (<span style="font-weight: bold;">let</span> ([token (list 'running)])
     (scheduler-token-set! scheduler token)
@@ -834,7 +883,7 @@ replaces the old thread instead of running two loops side by side.
 </div>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org4c2310f"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scheduler&gt;
+<pre class="src src-scheme" id="org6b80a21"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scheduler&gt;
 </span><span style="font-weight: bold; text-decoration: underline;">&lt;&lt;scheduler-record&gt;&gt;</span>
 <span style="font-weight: bold; text-decoration: underline;">&lt;&lt;event-record&gt;&gt;</span>
 <span style="font-weight: bold; text-decoration: underline;">&lt;&lt;scheduler-process-events&gt;&gt;</span>
@@ -848,7 +897,7 @@ We need just a simple default scheduler at hand for Ad Libitum needs:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orged8df10"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*scheduler*</span> #f)
+<pre class="src src-scheme" id="orge252ab6"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*scheduler*</span> #f)
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">init</span> now) (set! *scheduler* (simple-scheduler now)))
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">start</span>) (start-scheduler *scheduler*))
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">stop</span>) (stop-scheduler *scheduler*))
@@ -857,8 +906,8 @@ We need just a simple default scheduler at hand for Ad Libitum needs:
 </code></pre>
 </div>
 </div>
-<div id="outline-container-orge73348e" class="outline-4">
-<h4 id="orge73348e"><span class="section-number-4">4.2.1.</span> Pairing Heap</h4>
+<div id="outline-container-org937c42d" class="outline-4">
+<h4 id="org937c42d"><span class="section-number-4">4.2.1.</span> Pairing Heap</h4>
 <div class="outline-text-4" id="text-4-2-1">
 <p>
 Wikipedia's type definition for pairing heap structure looks like Scheme's
@@ -866,7 +915,7 @@ pairs (surprise =) ). Using them implementation is quite straightforward.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgad9ea23"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;pairing-heap&gt;
+<pre class="src src-scheme" id="org046871d"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;pairing-heap&gt;
 </span><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">we do some #f-punning and don't throw on empty heaps
 </span>
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">heap/empty</span> '())
@@ -906,8 +955,8 @@ pairs (surprise =) ). Using them implementation is quite straightforward.
 </div>
 </div>
 </div>
-<div id="outline-container-org67e2768" class="outline-3">
-<h3 id="org67e2768"><span class="section-number-3">4.3.</span> Remote REPL</h3>
+<div id="outline-container-org8cbaf59" class="outline-3">
+<h3 id="org8cbaf59"><span class="section-number-3">4.3.</span> Remote REPL</h3>
 <div class="outline-text-3" id="text-4-3">
 <p>
 NB. REPL server is not started by default, because it evaluates anything sent
@@ -945,8 +994,8 @@ contain Scheme forms. To close that hole connection is dropped if its first
 message looks like an HTTP request. Don't expose REPL port to network.
 </p>
 </div>
-<div id="outline-container-orgae921ae" class="outline-4">
-<h4 id="orgae921ae"><span class="section-number-4">4.3.1.</span> Blocking vs Async sockets</h4>
+<div id="outline-container-org07464b6" class="outline-4">
+<h4 id="org07464b6"><span class="section-number-4">4.3.1.</span> Blocking vs Async sockets</h4>
 <div class="outline-text-4" id="text-4-3-1">
 <p>
 Though Aaron doesn't recommend using blocking sockets, they are so much
@@ -961,11 +1010,11 @@ then.
 </p>
 </div>
 </div>
-<div id="outline-container-org2c552b0" class="outline-4">
-<h4 id="org2c552b0"><span class="section-number-4">4.3.2.</span> Open socket</h4>
+<div id="outline-container-orgc629a89" class="outline-4">
+<h4 id="orgc629a89"><span class="section-number-4">4.3.2.</span> Open socket</h4>
 <div class="outline-text-4" id="text-4-3-2">
 <div class="org-src-container">
-<pre class="src src-scheme" id="org6b06a1d"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;open-socket&gt;
+<pre class="src src-scheme" id="orgecba435"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;open-socket&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">open-socket</span>)
   (<span style="font-weight: bold;">let</span> ([socket (sock:create-socket
                  sock:socket-domain/internet
@@ -986,7 +1035,7 @@ configurable later, let's provide some sensible hardcoded defaults for now.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgefae1ef"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;bind-socket&gt;
+<pre class="src src-scheme" id="org903b2ff"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;bind-socket&gt;
 </span>(sock:bind-socket socket (sock:string-&gt;internet-address <span style="font-style: italic;">"127.0.0.1:37146"</span>))
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/bind-socket&gt;</span>
 </code></pre>
@@ -997,15 +1046,15 @@ And then let's listen for new connections!
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orge98edd7"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;listen-socket&gt;
+<pre class="src src-scheme" id="org8ca6769"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;listen-socket&gt;
 </span>(sock:listen-socket socket 1024)
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/listen-socket&gt;</span>
 </code></pre>
 </div>
 </div>
 </div>
-<div id="outline-container-org6c8c17b" class="outline-4">
-<h4 id="org6c8c17b"><span class="section-number-4">4.3.3.</span> Accept connections</h4>
+<div id="outline-container-org792419a" class="outline-4">
+<h4 id="org792419a"><span class="section-number-4">4.3.3.</span> Accept connections</h4>
 <div class="outline-text-4" id="text-4-3-3">
 <p>
 To actually accept new connections we are going to create new thread and
@@ -1016,7 +1065,7 @@ After accepting new connection we'll proceed it in new thread. Failed
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orge620999"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;accept-connections&gt;
+<pre class="src src-scheme" id="org3efdf59"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;accept-connections&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">accept-connections</span> repl-server-socket)
   (fork-thread
    (<span style="font-weight: bold;">lambda</span> ()
@@ -1035,8 +1084,8 @@ After accepting new connection we'll proceed it in new thread. Failed
 </div>
 </div>
 </div>
-<div id="outline-container-orgf23889b" class="outline-4">
-<h4 id="orgf23889b"><span class="section-number-4">4.3.4.</span> Spawn remote REPL</h4>
+<div id="outline-container-orgd5cccfb" class="outline-4">
+<h4 id="orgd5cccfb"><span class="section-number-4">4.3.4.</span> Spawn remote REPL</h4>
 <div class="outline-text-4" id="text-4-3-4">
 <p>
 Every new connection accepted would spawn new thread with a REPL loop inside
@@ -1053,7 +1102,7 @@ them back and forth. Let's put all these requirements to values:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orga03a3c4"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;spawn-remote-repl-options&gt;
+<pre class="src src-scheme" id="orge62483d"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;spawn-remote-repl-options&gt;
 </span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">polling-microseconds</span> 50000)
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">max-chunk-length</span> 65536)
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">max-pending-length</span> (* 16 max-chunk-length))
@@ -1069,7 +1118,7 @@ input is malformed.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgb161620"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-read-forms&gt;
+<pre class="src src-scheme" id="org6740947"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-read-forms&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">bytevector-concat</span> a b)
   (<span style="font-weight: bold;">let</span> ([c (make-bytevector (+ (bytevector-length a) (bytevector-length b)))])
     (bytevector-copy! a 0 c 0 (bytevector-length a))
@@ -1116,7 +1165,7 @@ and start loop.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org7541882"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;spawn-remote-repl&gt;
+<pre class="src src-scheme" id="org5028540"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;spawn-remote-repl&gt;
 </span><span style="font-weight: bold; text-decoration: underline;">&lt;&lt;spawn-remote-repl-options&gt;&gt;</span>
 <span style="font-weight: bold; text-decoration: underline;">&lt;&lt;repl-read-forms&gt;&gt;</span>
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">spawn-remote-repl</span> socket address)
@@ -1143,7 +1192,7 @@ tedious, let's write a couple of helpers:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org32c6385"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-send-helpers&gt;
+<pre class="src src-scheme" id="org43dcd47"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-send-helpers&gt;
 </span>[call-with-send-port
  (<span style="font-weight: bold;">lambda</span> (f)
    (<span style="font-weight: bold;">let</span> ([response (call-with-bytevector-output-port f code-tx)])
@@ -1170,7 +1219,7 @@ Malformed or too long input is reported to the client and discarded.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orge22f60a"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-loop&gt;
+<pre class="src src-scheme" id="orgb2b44db"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-loop&gt;
 </span>(<span style="font-weight: bold;">let</span> <span style="font-weight: bold;">loop</span> ([pending (make-bytevector 0)]
            [first-message? #t])
   (usleep 0 polling-microseconds)
@@ -1212,7 +1261,7 @@ by one.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org0c724bb"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-read-eval-print&gt;
+<pre class="src src-scheme" id="orgd9c3fed"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-read-eval-print&gt;
 </span>(<span style="font-weight: bold;">for-each</span>
  (<span style="font-weight: bold;">lambda</span> (x)
    (printf <span style="font-style: italic;">"&gt; ~s\r\n"</span> x)
@@ -1230,7 +1279,7 @@ Eval and send result back, easy, huh?
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org1beb0a9"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-eval-print&gt;
+<pre class="src src-scheme" id="org15ce9b6"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-eval-print&gt;
 </span>(<span style="font-weight: bold;">lambda</span> (p)
   (<span style="font-weight: bold;">let*</span> (
          <span style="font-weight: bold; text-decoration: underline;">&lt;&lt;repl-eval&gt;&gt;</span>
@@ -1257,7 +1306,7 @@ That's why we can't just call <code>eval</code>
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org79cbe01"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-eval&gt;
+<pre class="src src-scheme" id="org1decd17"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-eval&gt;
 </span>[result #f]
 [output
  (with-output-to-string
@@ -1273,7 +1322,7 @@ write to port provided by <code>call-with-send-port</code>
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgd974b7f"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-print&gt;
+<pre class="src src-scheme" id="org8716e4b"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;repl-print&gt;
 </span>(printf <span style="font-style: italic;">"| ~s\r\n"</span> output)
 (printf <span style="font-style: italic;">"&lt; ~s\r\n"</span> result)
 (display output p)
@@ -1284,11 +1333,11 @@ write to port provided by <code>call-with-send-port</code>
 </div>
 </div>
 </div>
-<div id="outline-container-org8f63ec3" class="outline-4">
-<h4 id="org8f63ec3"><span class="section-number-4">4.3.5.</span> Start REPL server</h4>
+<div id="outline-container-org12cdebf" class="outline-4">
+<h4 id="org12cdebf"><span class="section-number-4">4.3.5.</span> Start REPL server</h4>
 <div class="outline-text-4" id="text-4-3-5">
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgfd24c4b"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;start-repl-server&gt;
+<pre class="src src-scheme" id="org5d445a7"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;start-repl-server&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">start-repl-server</span>)
   (accept-connections (open-socket)))
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/start-repl-server&gt;</span>
@@ -1298,11 +1347,11 @@ write to port provided by <code>call-with-send-port</code>
 </div>
 </div>
 </div>
-<div id="outline-container-orgec35d99" class="outline-2">
-<h2 id="orgec35d99"><span class="section-number-2">5.</span> Core</h2>
+<div id="outline-container-orga3e89b0" class="outline-2">
+<h2 id="orga3e89b0"><span class="section-number-2">5.</span> Core</h2>
 <div class="outline-text-2" id="text-5">
 <p>
-Woohoo! Naive <a href="#orgefe5740">4</a> draft is here and we could start to explore Core basics
+Woohoo! Naive <a href="#orgb70da45">4</a> draft is here and we could start to explore Core basics
 of Sound. At this point Ad Libitum splits into two intertwined parts: the
 framework and the book. In the framework we are going to grow all necessary
 instruments for live coding. In the book we are going to use those instruments
@@ -1316,8 +1365,8 @@ any funky alias for shortening during performance and for fun cryptic
 librettos.
 </p>
 </div>
-<div id="outline-container-orgc205e9b" class="outline-3">
-<h3 id="orgc205e9b"><span class="section-number-3">5.1.</span> Math</h3>
+<div id="outline-container-org72ca694" class="outline-3">
+<h3 id="org72ca694"><span class="section-number-3">5.1.</span> Math</h3>
 <div class="outline-text-3" id="text-5-1">
 <p>
 Before diving into the abyss of digital music let's define several useful
@@ -1325,7 +1374,7 @@ basic math constants and functions.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org0511995"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;basic-math&gt;
+<pre class="src src-scheme" id="org64e4249"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;basic-math&gt;
 </span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">pi</span> (inexact (* (asin 1.0) 2)))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">two-pi</span> (* 2.0 pi))
 (alias &#960; pi)
@@ -1342,10 +1391,32 @@ basic math constants and functions.
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/basic-math&gt;</span>
 </code></pre>
 </div>
+
+<p>
+Signals are free to return any real number, but audio code runs much faster
+on flonums: <code>fl</code> operations are cheaper than generic ones, and when Chez
+knows that values are flonums it keeps intermediate results unboxed, without
+allocating. Hot signals convert their inputs once with <code>-&gt;fl</code> (a no-op for
+flonums) and then use <code>fl</code> operations. <code>flfrac</code> is the fractional part, the
+same as <code>(mod x 1.0)</code> for flonums.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-scheme" id="org80842f3"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;flonum-math&gt;
+</span>(<span style="font-weight: bold;">define-syntax</span> <span style="font-weight: bold; font-style: italic;">-&gt;fl</span>
+  (<span style="font-weight: bold;">syntax-rules</span> ()
+    [(_ e) (<span style="font-weight: bold;">let</span> ([v e]) (<span style="font-weight: bold;">if</span> (flonum? v) v (inexact v)))]))
+
+(<span style="font-weight: bold;">define-syntax</span> <span style="font-weight: bold; font-style: italic;">flfrac</span>
+  (<span style="font-weight: bold;">syntax-rules</span> ()
+    [(_ e) (<span style="font-weight: bold;">let</span> ([x e]) (fl- x (flfloor x)))]))
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/flonum-math&gt;</span>
+</code></pre>
 </div>
 </div>
-<div id="outline-container-orga62f2e7" class="outline-3">
-<h3 id="orga62f2e7"><span class="section-number-3">5.2.</span> Generators</h3>
+</div>
+<div id="outline-container-org669b5f2" class="outline-3">
+<h3 id="org669b5f2"><span class="section-number-3">5.2.</span> Generators</h3>
 <div class="outline-text-3" id="text-5-2">
 <p>
 Sound is about motion. About our mean of sensing somewhat periodic motion
@@ -1376,7 +1447,7 @@ want to hear and its derivatives.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org30bdb20"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;tuner-constants&gt;
+<pre class="src src-scheme" id="org316b8f2"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;tuner-constants&gt;
 </span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">tuner-frequency</span> 440.0)
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">tuner-period</span> (/ tuner-frequency))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">tuner-half-period</span> (* 0.5 tuner-period))
@@ -1385,7 +1456,7 @@ want to hear and its derivatives.
 </div>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org0ec8890"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;simplest-oscillator&gt;
+<pre class="src src-scheme" id="org6687307"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;simplest-oscillator&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">simplest-oscillator</span> time channel)
   (<span style="font-weight: bold;">if</span> (&gt; (mod time tuner-period) tuner-half-period)
       1.0
@@ -1433,7 +1504,7 @@ small helper:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org1ad5664"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;signal&gt;
+<pre class="src src-scheme" id="org472c15f"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;signal&gt;
 </span>(<span style="font-weight: bold;">define-syntax</span> (<span style="font-weight: bold; font-style: italic;">signal</span> stx)
   (syntax-case stx ()
     [(k body ...)
@@ -1469,7 +1540,7 @@ function is useful for composition matters:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org026eeb6"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;constant&gt;
+<pre class="src src-scheme" id="org9737d3f"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;constant&gt;
 </span>(define~ (constant amplitude) amplitude)
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/constant&gt;</span>
 </code></pre>
@@ -1480,7 +1551,7 @@ Then we are able to define <code>silence</code> as follows:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orge554126"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;silence&gt;
+<pre class="src src-scheme" id="org57a3f0d"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;silence&gt;
 </span>(define~ silence 0.0)
 (alias &#8709; silence)
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/silence&gt;</span>
@@ -1496,7 +1567,7 @@ Though it's still very useful signal, let give it a separate name:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgffe2b46"><code>(define~ unit 1.0)
+<pre class="src src-scheme" id="org98e60e3"><code>(define~ unit 1.0)
 </code></pre>
 </div>
 
@@ -1507,7 +1578,7 @@ signal state in vector on per-channel basis.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org767b4f0"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;channel&gt;
+<pre class="src src-scheme" id="orgea609d8"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;channel&gt;
 </span>(<span style="font-weight: bold;">define-syntax</span> (<span style="font-weight: bold; font-style: italic;">make-channel-vector</span> stx)
   (syntax-case stx ()
     [(k)
@@ -1538,7 +1609,7 @@ function composition!
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org46a82cc"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;compose&gt;
+<pre class="src src-scheme" id="orgeaacb6c"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;compose&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">compose</span> . fns)
   (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">make-chain</span> fn chain)
     (<span style="font-weight: bold;">&#955;</span> args (call-with-values (cut apply fn args) chain)))
@@ -1568,7 +1639,7 @@ current scope is very common. Let's create a special syntax for it.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org211b841"><code>(<span style="font-weight: bold;">define-syntax</span> (<span style="font-weight: bold; font-style: italic;">&lt;~</span> stx)
+<pre class="src src-scheme" id="orgc2da326"><code>(<span style="font-weight: bold;">define-syntax</span> (<span style="font-weight: bold; font-style: italic;">&lt;~</span> stx)
   (syntax-case stx ()
     [(k signal)
      (with-syntax ([time (datum-&gt;syntax #'k 'time)]
@@ -1585,7 +1656,7 @@ in the end to reduce load.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org3cc6d49"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;mono&gt;
+<pre class="src src-scheme" id="org65e5fff"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;mono&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">mono</span> signal)
   (<span style="font-weight: bold;">let</span> ([x 0.0])
     (~&lt;
@@ -1623,27 +1694,29 @@ from several other signals could make it move too fast. We need additional
 check to protect it.
 </p>
 
+<p>
+Oscillators run for every sample of every voice, so they use <code>-&gt;fl</code> and
+<code>fl</code> arithmetic (see Math section).
+</p>
+
 <div class="org-src-container">
-<pre class="src src-scheme" id="org228c72b"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;phasor&gt;
+<pre class="src src-scheme" id="orgc908ef7"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;phasor&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">dynamic-phasor</span> frequency phase0)
   (<span style="font-weight: bold;">let</span> ([previous-times (make-channel-vector 0.0)]
-        [previous-phases (make-channel-vector 0.0)])
+        [previous-phases (make-channel-vector 0.0)]
+        [sample-period (inexact (/ *sample-rate*))])
     (~&lt;
      (<span style="font-weight: bold;">let*</span> ([previous-time (channel-ref previous-times)]
             [phase-delta (<span style="font-weight: bold;">if</span> (&lt; previous-time time)
-                             (/ (&lt;~ frequency) *sample-rate*)
+                             (fl* (-&gt;fl (&lt;~ frequency)) sample-period)
                              0.0)]
-            [next-phase (-&gt; (channel-ref previous-phases)
-                            (+ phase-delta)
-                            (mod 1.0))])
+            [next-phase (flfrac (fl+ (channel-ref previous-phases) phase-delta))])
        (channel-set! previous-times time)
        (channel-set! previous-phases next-phase)
-       (-&gt; (&lt;~ phase0)
-           (+ next-phase)
-           (mod 1.0))))))
+       (flfrac (fl+ (-&gt;fl (&lt;~ phase0)) next-phase))))))
 
 (define~ (static-phasor frequency phase0)
-  (-&gt; time (* frequency) (+ phase0) (mod 1.0)))
+  (flfrac (fl+ (fl* (-&gt;fl time) frequency) phase0)))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">-&gt;signal</span> x)
   (<span style="font-weight: bold;">if</span> (number? x)
@@ -1669,12 +1742,12 @@ Then basic waveforms are defined in very clean way:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgeabfb37"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;waveforms&gt;
+<pre class="src src-scheme" id="orgb059f11"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;waveforms&gt;
 </span>(define~ (sine phase)
-  (sin (* 2&#960; (&lt;~ phase))))
+  (flsin (fl* 2&#960; (-&gt;fl (&lt;~ phase)))))
 
 (define~ (cosine phase)
-  (cos (* 2&#960; (&lt;~ phase))))
+  (flcos (fl* 2&#960; (-&gt;fl (&lt;~ phase)))))
 
 (define~ (square phase)
   (<span style="font-weight: bold;">if</span> (&lt; (&lt;~ phase) 0.5)
@@ -1688,27 +1761,27 @@ Then basic waveforms are defined in very clean way:
       -1.0))
 
 (define~ (tri phase)
-  (<span style="font-weight: bold;">let</span> ([phase (&lt;~ phase)])
-    (<span style="font-weight: bold;">if</span> (&lt; phase 0.5)
-        (- (* 4.0 phase) 1.0)
-        (+ (* -4.0 phase) 3.0))))
+  (<span style="font-weight: bold;">let</span> ([phase (-&gt;fl (&lt;~ phase))])
+    (<span style="font-weight: bold;">if</span> (fl&lt; phase 0.5)
+        (fl- (fl* 4.0 phase) 1.0)
+        (fl+ (fl* -4.0 phase) 3.0))))
 
 (define~ (saw phase)
-  (- (* 2.0 (&lt;~ phase)) 1.0))
+  (fl- (fl* 2.0 (-&gt;fl (&lt;~ phase))) 1.0))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sampler</span> table phase)
   (<span style="font-weight: bold;">let*</span> ([N (vector-length (vector-ref table 0))]
          [N-1 (- N 1)]
          [n (fixnum-&gt;flonum N)])
-    (~&lt; (<span style="font-weight: bold;">let</span> ([position (* n (&lt;~ phase))])
+    (~&lt; (<span style="font-weight: bold;">let</span> ([position (fl* n (-&gt;fl (&lt;~ phase)))])
           (<span style="font-weight: bold;">let</span> ([i (-&gt; position
                        (fltruncate)
                        (flonum-&gt;fixnum)
                        (clamp 0 N-1))]
-                [a (mod position 1.0)]
+                [a (flfrac position)]
                 [table (channel-ref table)])
-            (+ (* (- 1.0 a) (vector-ref table i))
-               (* a (vector-ref table (mod (+ i 1) N)))))))))
+            (+ (* (fl- 1.0 a) (vector-ref table i))
+               (* a (vector-ref table (fxmodulo (fx+ i 1) N)))))))))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">unroll</span> signal base-frequency)
   (<span style="font-weight: bold;">let*</span> ([n (-&gt; *sample-rate* (/ base-frequency) (round) (exact))]
@@ -1754,7 +1827,7 @@ which will look for given signal's symbol on every invocation:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org1928e63"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;live-signal&gt;
+<pre class="src src-scheme" id="orgc762f7f"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;live-signal&gt;
 </span>(define~ (live-signal symbol) (&lt;~ (top-level-value symbol)))
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/live-signal&gt;</span>
 </code></pre>
@@ -1765,7 +1838,7 @@ Also useful to have live value counterpart:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org082bdaa"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;live-value&gt;
+<pre class="src src-scheme" id="orgb897752"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;live-value&gt;
 </span>(define~ (live-value symbol) (top-level-value symbol))
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/live-value&gt;</span>
 </code></pre>
@@ -1777,7 +1850,7 @@ matching.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org96a8991"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;signal-operators&gt;
+<pre class="src src-scheme" id="org0c6a1f8"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;signal-operators&gt;
 </span>(define~ (signal-sum* x y)
   (+ (&lt;~ x) (&lt;~ y)))
 
@@ -1830,12 +1903,12 @@ matching.
 </div>
 </div>
 </div>
-<div id="outline-container-org7017c1f" class="outline-3">
-<h3 id="org7017c1f"><span class="section-number-3">5.3.</span> Envelopes</h3>
+<div id="outline-container-org090f35a" class="outline-3">
+<h3 id="org090f35a"><span class="section-number-3">5.3.</span> Envelopes</h3>
 <div class="outline-text-3" id="text-5-3">
 </div>
-<div id="outline-container-orgfdc8094" class="outline-4">
-<h4 id="orgfdc8094"><span class="section-number-4">5.3.1.</span> ADSR</h4>
+<div id="outline-container-org702fd6b" class="outline-4">
+<h4 id="org702fd6b"><span class="section-number-4">5.3.1.</span> ADSR</h4>
 <div class="outline-text-4" id="text-5-3-1">
 <p>
 ADSR envelope shapes signal with polyline described with 4 parameters:
@@ -1870,7 +1943,7 @@ just compute note on level at <code>end</code>.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org0e3e8eb"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;adsr&gt;
+<pre class="src src-scheme" id="org59b8dd1"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;adsr&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">adsr-note-on-level</span> &#916;t a d s)
   (<span style="font-weight: bold;">cond</span>
    [(negative? &#916;t) 0.0]
@@ -1906,7 +1979,7 @@ Let's test it with simple note play:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org24bea54"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;play-note&gt;
+<pre class="src src-scheme" id="orgbbc5eba"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;play-note&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">simple-instrument</span> start end freq a d s r)
   (<span style="font-weight: bold;">let*</span> ([start (live-value start)]
          [end (live-value end)]
@@ -1939,15 +2012,15 @@ We return to instrument concept later and come up with better design for it.
 </p>
 </div>
 </div>
-<div id="outline-container-org6015c00" class="outline-4">
-<h4 id="org6015c00"><span class="section-number-4">5.3.2.</span> Impulse</h4>
+<div id="outline-container-orgff79d18" class="outline-4">
+<h4 id="orgff79d18"><span class="section-number-4">5.3.2.</span> Impulse</h4>
 <div class="outline-text-4" id="text-5-3-2">
 <p>
 Another simple though useful envelope is impulse.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgf646b4c"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;impulse&gt;
+<pre class="src src-scheme" id="orge13e9d9"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;impulse&gt;
 </span>(define~ (impulse start apex)
   (<span style="font-weight: bold;">let</span> ([start (&lt;~ start)])
     (<span style="font-weight: bold;">if</span> (&lt;= start time)
@@ -1960,11 +2033,11 @@ Another simple though useful envelope is impulse.
 </div>
 </div>
 </div>
-<div id="outline-container-orgf440e41" class="outline-4">
-<h4 id="orgf440e41"><span class="section-number-4">5.3.3.</span> Transition</h4>
+<div id="outline-container-org119de86" class="outline-4">
+<h4 id="org119de86"><span class="section-number-4">5.3.3.</span> Transition</h4>
 <div class="outline-text-4" id="text-5-3-3">
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgdebb6d5"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;transition&gt;
+<pre class="src src-scheme" id="org300efa9"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;transition&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">transition</span> curve &#916;t signal)
   (<span style="font-weight: bold;">let</span> ([starts (make-channel-vector (now))]
         [previous-values (make-channel-vector 0.0)]
@@ -1998,7 +2071,8 @@ Another simple though useful envelope is impulse.
   (* a a &#916;x))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">quartic-curve</span> a &#916;x)
-  (* (expt a 4.0) &#916;x))
+  (<span style="font-weight: bold;">let</span> ([a&#178; (* a a)])
+    (* a&#178; a&#178; &#916;x)))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">instant-transition</span> (cut transition instant-curve unit &lt;&gt;))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">linear-transition</span> (cut transition linear-curve &lt;&gt; &lt;&gt;))
@@ -2010,8 +2084,8 @@ Another simple though useful envelope is impulse.
 </div>
 </div>
 </div>
-<div id="outline-container-orgaaf3cca" class="outline-3">
-<h3 id="orgaaf3cca"><span class="section-number-3">5.4.</span> Metronome</h3>
+<div id="outline-container-org4e5eb6e" class="outline-3">
+<h3 id="org4e5eb6e"><span class="section-number-3">5.4.</span> Metronome</h3>
 <div class="outline-text-3" id="text-5-4">
 <p>
 Metronome is a mean to align scheduling with some periodic beat.
@@ -2027,7 +2101,7 @@ would see the previous beat and reschedule itself onto the same beat again.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgeee2802"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;beat&gt;
+<pre class="src src-scheme" id="org285e222"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;beat&gt;
 </span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*beat-tolerance*</span> 0.01)
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">time-&gt;beat</span> time bpm)
@@ -2057,11 +2131,11 @@ would see the previous beat and reschedule itself onto the same beat again.
 </div>
 </div>
 </div>
-<div id="outline-container-orgc1795e3" class="outline-3">
-<h3 id="orgc1795e3"><span class="section-number-3">5.5.</span> Control signals</h3>
+<div id="outline-container-orgd0da031" class="outline-3">
+<h3 id="orgd0da031"><span class="section-number-3">5.5.</span> Control signals</h3>
 <div class="outline-text-3" id="text-5-5">
 <div class="org-src-container">
-<pre class="src src-scheme" id="org954de09"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;control-signal&gt;
+<pre class="src src-scheme" id="org53cee1d"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;control-signal&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">make-control</span> x)
   (<span style="font-weight: bold;">let</span> ([b (box x)])
     (values (~&lt; (unbox b)) b)))
@@ -2098,7 +2172,7 @@ input table for <code>osc:sampler</code>.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgfea4913"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;window&gt;
+<pre class="src src-scheme" id="orgef57b37"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;window&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">window</span> width signal)
   (<span style="font-weight: bold;">let</span> ([windows (make-vector *channels*)]
         [N (-&gt; width (* *sample-rate*) (ceiling) (exact))]
@@ -2120,31 +2194,38 @@ input table for <code>osc:sampler</code>.
 </div>
 </div>
 </div>
-<div id="outline-container-org97251f4" class="outline-2">
-<h2 id="org97251f4"><span class="section-number-2">6.</span> Std</h2>
+<div id="outline-container-orgf3b4688" class="outline-2">
+<h2 id="orgf3b4688"><span class="section-number-2">6.</span> Std</h2>
 <div class="outline-text-2" id="text-6">
 </div>
-<div id="outline-container-org2d7190f" class="outline-3">
-<h3 id="org2d7190f"><span class="section-number-3">6.1.</span> FFT</h3>
+<div id="outline-container-org8030297" class="outline-3">
+<h3 id="org8030297"><span class="section-number-3">6.1.</span> FFT</h3>
 <div class="outline-text-3" id="text-6-1">
 <p>
 Not implemented yet.
 </p>
 </div>
 </div>
-<div id="outline-container-orgf48352d" class="outline-3">
-<h3 id="orgf48352d"><span class="section-number-3">6.2.</span> Filters</h3>
+<div id="outline-container-orga36b3dc" class="outline-3">
+<h3 id="orga36b3dc"><span class="section-number-3">6.2.</span> Filters</h3>
 <div class="outline-text-3" id="text-6-2">
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgf633f63"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;delay&gt;
+<pre class="src src-scheme" id="org4ce4dec"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;delay&gt;
 </span>(define~ (<span style="font-weight: bold;">delay</span> &#916;t f)
   (f (- time (&lt;~ &#916;t)) channel))
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/delay&gt;</span>
 </code></pre>
 </div>
 
+<p>
+Delay lines are =flvector=s: they hold raw doubles, so writing a sample
+neither allocates a flonum nor makes the garbage collector rescan a huge
+old vector which keeps pointing to fresh objects. Delay in samples is
+clamped while still a flonum, then rounded to an index.
+</p>
+
 <div class="org-src-container">
-<pre class="src src-scheme" id="org3848c95"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;echo&gt;
+<pre class="src src-scheme" id="org458c969"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;echo&gt;
 </span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*max-line-duration-slow*</span> 10)
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*max-line-duration-fast*</span> 1)
 
@@ -2152,26 +2233,28 @@ Not implemented yet.
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">make-echo</span> max-line-duration)
   (<span style="font-weight: bold;">&#955;</span> (<span style="font-weight: bold;">delay</span> feedback signal)
     (<span style="font-weight: bold;">let*</span> ([line-size (exact (ceiling (* max-line-duration *sample-rate*)))]
+           [max-delay (inexact (- line-size 1))]
            [lines (make-channel-vector)]
            [cursor -1])
       (<span style="font-weight: bold;">do</span> ([channel 0 (+ channel 1)])
           ((= channel *channels*) 0)
-        (channel-set! lines (make-vector line-size 0.0)))
+        (channel-set! lines (make-flvector line-size 0.0)))
       (~&lt;
        (<span style="font-weight: bold;">when</span> (zero? channel)
-         (set! cursor (mod (+ cursor 1) line-size)))
+         (set! cursor (fxmodulo (fx+ cursor 1) line-size)))
        (<span style="font-weight: bold;">let</span> ([line (channel-ref lines)]
              [x (&lt;~ signal)]
              [delay (-&gt; (&lt;~ delay)
                         (* *sample-rate*)
-                        (round)
-                        (exact)
-                        (clamp 1 (- line-size 1)))]
+                        (inexact)
+                        (clamp 1.0 max-delay)
+                        (flround)
+                        (flonum-&gt;fixnum))]
              [feedback (&lt;~ feedback)])
-         (<span style="font-weight: bold;">let*</span> ([i (mod (+ line-size (- cursor delay)) line-size)]
-                [y (vector-ref line i)]
-                [z (+ x (* feedback y))])
-           (vector-set! line cursor z)
+         (<span style="font-weight: bold;">let*</span> ([i (fxmodulo (fx- cursor delay) line-size)]
+                [y (flvector-ref line i)]
+                [z (inexact (+ x (* feedback y)))])
+           (flvector-set! line cursor z)
            z))))))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">echo</span> (make-echo *max-line-duration-fast*))
@@ -2181,17 +2264,17 @@ Not implemented yet.
 </div>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org18d0081"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;lpf&gt;
+<pre class="src src-scheme" id="org0453c78"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;lpf&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">lpf-frequency-&gt;&#945;</span> frequency)
-  (<span style="font-weight: bold;">let</span> ([k (* frequency *sample-angular-period*)])
-    (/ k (+ k 1))))
+  (<span style="font-weight: bold;">let</span> ([k (fl* (-&gt;fl frequency) *sample-angular-period*)])
+    (fl/ k (fl+ k 1.0))))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">lpf</span> frequency x)
   (<span style="font-weight: bold;">let</span> ([ys (make-channel-vector 0.0)])
     (~&lt;
      (<span style="font-weight: bold;">let*</span> ([y-1 (channel-ref ys)]
             [&#945; (lpf-frequency-&gt;&#945; (&lt;~ frequency))])
-       (<span style="font-weight: bold;">let</span> ([y (+ y-1 (* &#945; (- (&lt;~ x) y-1)))])
+       (<span style="font-weight: bold;">let</span> ([y (fl+ y-1 (fl* &#945; (fl- (-&gt;fl (&lt;~ x)) y-1)))])
          (channel-set! ys y)
          y)))))
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/lpf&gt;</span>
@@ -2199,10 +2282,10 @@ Not implemented yet.
 </div>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org0e278c4"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;hpf&gt;
+<pre class="src src-scheme" id="org569d766"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;hpf&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">hpf-frequency-&gt;&#945;</span> frequency)
-  (<span style="font-weight: bold;">let</span> ([k (* frequency *sample-angular-period*)])
-    (/ (+ k 1))))
+  (<span style="font-weight: bold;">let</span> ([k (fl* (-&gt;fl frequency) *sample-angular-period*)])
+    (fl/ (fl+ k 1.0))))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">hpf</span> frequency x)
   (<span style="font-weight: bold;">let</span> ([xs (make-channel-vector 0.0)]
@@ -2210,9 +2293,9 @@ Not implemented yet.
     (~&lt;
      (<span style="font-weight: bold;">let</span> ([x-1 (channel-ref xs)]
            [y-1 (channel-ref ys)]
-           [x (&lt;~ x)]
+           [x (-&gt;fl (&lt;~ x))]
            [&#945; (hpf-frequency-&gt;&#945; (&lt;~ frequency))])
-       (<span style="font-weight: bold;">let</span> ([y (* &#945; (+ y-1 (- x x-1)))])
+       (<span style="font-weight: bold;">let</span> ([y (fl* &#945; (fl+ y-1 (fl- x x-1)))])
          (channel-set! xs x)
          (channel-set! ys y)
          y)))))
@@ -2220,45 +2303,76 @@ Not implemented yet.
 </code></pre>
 </div>
 
+<p>
+Biquad coefficients take a <code>sin</code>, a <code>cos</code> and a handful of divisions to
+compute. Cutoff and Q usually change much slower than once per sample (and
+often don't change at all), so each channel keeps the coefficients,
+normalized by <code>a0</code>, together with Q and frequency they were computed for,
+and recomputes them only when either changes.
+</p>
+
+<p>
+The input is converted with <code>-&gt;fl</code> once and everything else is done with
+<code>fl</code> operations (see Math section), so filtering a sample allocates only its
+result.
+</p>
+
 <div class="org-src-container">
-<pre class="src src-scheme" id="org25891ee"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;make-biquad-filter&gt;
+<pre class="src src-scheme" id="orge7995c7"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;make-biquad-filter&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">make-biquad-filter</span> make-coefficients)
   (<span style="font-weight: bold;">&#955;</span> (Q frequency x)
     (<span style="font-weight: bold;">let</span> ([xs-1 (make-channel-vector 0.0)]
           [xs-2 (make-channel-vector 0.0)]
           [ys-1 (make-channel-vector 0.0)]
-          [ys-2 (make-channel-vector 0.0)])
+          [ys-2 (make-channel-vector 0.0)]
+          <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">Q and frequency the coefficients were computed for
+</span>          [Qs (make-channel-vector #f)]
+          [frequencies (make-channel-vector #f)]
+          <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">b0 b1 b2 a1 a2, already divided by a0
+</span>          [coefficients (make-channel-vector)])
+      (<span style="font-weight: bold;">do</span> ([channel 0 (+ channel 1)])
+          ((= channel *channels*))
+        (channel-set! coefficients (make-flvector 5 0.0)))
       (~&lt;
-       (<span style="font-weight: bold;">let</span> ([x-1 (channel-ref xs-1)]
-             [x-2 (channel-ref xs-2)]
-             [y-1 (channel-ref ys-1)]
-             [y-2 (channel-ref ys-2)]
-             [x (&lt;~ x)]
+       (<span style="font-weight: bold;">let</span> ([x (-&gt;fl (&lt;~ x))]
              [Q (&lt;~ Q)]
-             [frequency (&lt;~ frequency)])
-         (<span style="font-weight: bold;">let*</span> ([&#969; (* frequency *sample-angular-period*)]
-                [sin-&#969; (sin &#969;)]
-                [cos-&#969; (cos &#969;)]
-                [&#945; (/ sin-&#969; (* 2.0 Q))])
-           (<span style="font-weight: bold;">let-values</span> ([(b0 b1 b2 a0 a1 a2) (make-coefficients sin-&#969; cos-&#969; &#945;)])
-             (<span style="font-weight: bold;">let</span> ([y (-
-                       (+
-                        (* (/ b0 a0) x)
-                        (* (/ b1 a0) x-1)
-                        (* (/ b2 a0) x-2))
-                       (* (/ a1 a0) y-1)
-                       (* (/ a2 a0) y-2))])
-               (channel-set! xs-1 x)
-               (channel-set! xs-2 x-1)
-               (channel-set! ys-1 y)
-               (channel-set! ys-2 y-1)
-               y))))))))
+             [frequency (&lt;~ frequency)]
+             [c (channel-ref coefficients)])
+         (<span style="font-weight: bold;">unless</span> (<span style="font-weight: bold;">and</span> (eqv? Q (channel-ref Qs))
+                      (eqv? frequency (channel-ref frequencies)))
+           (<span style="font-weight: bold;">let*</span> ([&#969; (fl* (-&gt;fl frequency) *sample-angular-period*)]
+                  [sin-&#969; (flsin &#969;)]
+                  [cos-&#969; (flcos &#969;)]
+                  [&#945; (fl/ sin-&#969; (fl* 2.0 (-&gt;fl Q)))])
+             (<span style="font-weight: bold;">let-values</span> ([(b0 b1 b2 a0 a1 a2) (make-coefficients sin-&#969; cos-&#969; &#945;)])
+               (<span style="font-weight: bold;">let</span> ([a0&#8315;&#185; (fl/ a0)])
+                 (flvector-set! c 0 (fl* b0 a0&#8315;&#185;))
+                 (flvector-set! c 1 (fl* b1 a0&#8315;&#185;))
+                 (flvector-set! c 2 (fl* b2 a0&#8315;&#185;))
+                 (flvector-set! c 3 (fl* a1 a0&#8315;&#185;))
+                 (flvector-set! c 4 (fl* a2 a0&#8315;&#185;)))))
+           (channel-set! Qs Q)
+           (channel-set! frequencies frequency))
+         (<span style="font-weight: bold;">let*</span> ([x-1 (channel-ref xs-1)]
+                [x-2 (channel-ref xs-2)]
+                [y-1 (channel-ref ys-1)]
+                [y-2 (channel-ref ys-2)]
+                [y (fl- (fl+ (fl* (flvector-ref c 0) x)
+                             (fl* (flvector-ref c 1) x-1)
+                             (fl* (flvector-ref c 2) x-2))
+                        (fl* (flvector-ref c 3) y-1)
+                        (fl* (flvector-ref c 4) y-2))])
+           (channel-set! xs-1 x)
+           (channel-set! xs-2 x-1)
+           (channel-set! ys-1 y)
+           (channel-set! ys-2 y-1)
+           y))))))
 <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;/make-biquad-filter&gt;</span>
 </code></pre>
 </div>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgd15fe79"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;biquad-lpf&gt;
+<pre class="src src-scheme" id="orgebaafe2"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;biquad-lpf&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">make-lpf-coefficients</span> sin-&#969; cos-&#969; &#945;)
   (<span style="font-weight: bold;">let</span> ([b0 (* 0.5 (- 1.0 cos-&#969;))])
     (values
@@ -2276,7 +2390,7 @@ Not implemented yet.
 </div>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orge711ede"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;biquad-hpf&gt;
+<pre class="src src-scheme" id="orgc0a1769"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;biquad-hpf&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">make-hpf-coefficients</span> sin-&#969; cos-&#969; &#945;)
   (<span style="font-weight: bold;">let</span> ([b0 (* 0.5 (+ 1.0 cos-&#969;))])
     (values
@@ -2294,11 +2408,11 @@ Not implemented yet.
 </div>
 </div>
 </div>
-<div id="outline-container-orga4c1a57" class="outline-3">
-<h3 id="orga4c1a57"><span class="section-number-3">6.3.</span> Instruments</h3>
+<div id="outline-container-org9c482bc" class="outline-3">
+<h3 id="org9c482bc"><span class="section-number-3">6.3.</span> Instruments</h3>
 <div class="outline-text-3" id="text-6-3">
 <div class="org-src-container">
-<pre class="src src-scheme" id="org49c2468"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;polyphony&gt;
+<pre class="src src-scheme" id="org3fa9ec7"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;polyphony&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">make-polyphony</span> n make-voice)
   (<span style="font-weight: bold;">let</span> ([voices (make-vector n &#8709;)]
         [cursor 0])
@@ -2327,8 +2441,8 @@ Not implemented yet.
 </div>
 </div>
 </div>
-<div id="outline-container-orga76d24a" class="outline-3">
-<h3 id="orga76d24a"><span class="section-number-3">6.4.</span> Scales</h3>
+<div id="outline-container-org9f8da2f" class="outline-3">
+<h3 id="org9f8da2f"><span class="section-number-3">6.4.</span> Scales</h3>
 <div class="outline-text-3" id="text-6-4">
 <p>
 We are going to represent scales with Scheme's basic data structure, list.
@@ -2337,7 +2451,7 @@ note from it without worrying about falling out of range:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org5ef4bae"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;choice&gt;
+<pre class="src src-scheme" id="orgee237da"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;choice&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">choice</span> list n)
   (list-ref list (mod n (length list))))
 
@@ -2352,7 +2466,7 @@ Basic intervals from Western music.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgb8a6de4"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;intervals&gt;
+<pre class="src src-scheme" id="org5857b44"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;intervals&gt;
 </span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">chromatic-scale-half-step</span>
   (expt 2 1/12))
 
@@ -2379,7 +2493,7 @@ Some basic scales from Western music.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgf9c39d5"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scales&gt;
+<pre class="src src-scheme" id="org0a7cca1"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;scales&gt;
 </span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">chromatic-scale</span> '(1 2 3 4 5 6 7 8 9 10 11 12))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">pentatonic-scale</span> '(1 3 5 8 10))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">major-scale</span> '(1 3 5 6 8 10 12))
@@ -2392,11 +2506,11 @@ Some basic scales from Western music.
 </div>
 </div>
 </div>
-<div id="outline-container-org023b00b" class="outline-3">
-<h3 id="org023b00b"><span class="section-number-3">6.5.</span> Rhythm</h3>
+<div id="outline-container-org1c523ab" class="outline-3">
+<h3 id="org1c523ab"><span class="section-number-3">6.5.</span> Rhythm</h3>
 <div class="outline-text-3" id="text-6-5">
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgcf8b0ae"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;pattern&gt;
+<pre class="src src-scheme" id="orgc6999f5"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;pattern&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">play-pattern</span> pattern sound beat)
   (<span style="font-weight: bold;">when</span> (positive? (choice pattern (exact beat)))
     (sound)))
@@ -2405,11 +2519,11 @@ Some basic scales from Western music.
 </div>
 </div>
 </div>
-<div id="outline-container-org2149dfe" class="outline-3">
-<h3 id="org2149dfe"><span class="section-number-3">6.6.</span> MIDI</h3>
+<div id="outline-container-org1fa1e40" class="outline-3">
+<h3 id="org1fa1e40"><span class="section-number-3">6.6.</span> MIDI</h3>
 <div class="outline-text-3" id="text-6-6">
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgfd9ce4c"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;midi&gt;
+<pre class="src src-scheme" id="orgcc7a3fc"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;midi&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">*on-note-on*</span> timestamp data1 data2 channel)
   (printf <span style="font-style: italic;">"~s:~s:~s:~s\r\n"</span> timestamp data1 data2 channel))
 
@@ -2481,8 +2595,8 @@ Some basic scales from Western music.
 </div>
 </div>
 </div>
-<div id="outline-container-orgdedbe3a" class="outline-2">
-<h2 id="orgdedbe3a"><span class="section-number-2">7.</span> Misc</h2>
+<div id="outline-container-org524c02d" class="outline-2">
+<h2 id="org524c02d"><span class="section-number-2">7.</span> Misc</h2>
 <div class="outline-text-2" id="text-7">
 <p>
 To import <code>chez-soundio</code> and <code>chez-sockets</code> we must add respective folders to
@@ -2490,7 +2604,7 @@ To import <code>chez-soundio</code> and <code>chez-sockets</code> we must add re
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgfe126d5"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;add-library-directories&gt;
+<pre class="src src-scheme" id="org7c1a3b2"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;add-library-directories&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">add-library-directory</span> dir)
   (library-directories
    (cons dir (library-directories))))
@@ -2515,7 +2629,7 @@ are imported, because Chez Scheme compiles libraries at import.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgb63d84d"><code>(collect-maximum-generation 6)
+<pre class="src src-scheme" id="org7200e82"><code>(collect-maximum-generation 6)
 (collect-generation-radix 2)
 (optimize-level 2)
 </code></pre>
@@ -2526,7 +2640,7 @@ Also let's define several useful aliases and finally start our services:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org80c641d"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;ad-libitum-init&gt;
+<pre class="src src-scheme" id="orgc85d31b"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;ad-libitum-init&gt;
 </span>(alias now sound:now)
 (alias schedule scheduler:*schedule*)
 (alias callback schedule)
@@ -2551,7 +2665,7 @@ Tuner stuff to test everything is working:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org5b64788"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;test-tuner&gt;
+<pre class="src src-scheme" id="org00f4551"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;test-tuner&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">tuner</span> time channel)
   (sin (* 2&#960; time tuner-frequency)))
 
@@ -2568,7 +2682,7 @@ Some useful conversions, see TTEM.org for more details.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="org230983f"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">amp-&gt;dB</span> x)
+<pre class="src src-scheme" id="orgfa4303a"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">amp-&gt;dB</span> x)
   (* 20.0 (log x 10.0)))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">dB-&gt;amp</span> x)
@@ -2588,7 +2702,7 @@ we'll come to them:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme" id="orgfc5612c"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;sandbox&gt;
+<pre class="src src-scheme" id="org511ff7f"><code><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">&lt;sandbox&gt;
 </span>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">make-overtone</span> amplitudes wave frequency phase0)
   (&#8721; (<span style="font-weight: bold;">map</span>
       (<span style="font-weight: bold;">&#955;</span> (amplitude factor)
@@ -2610,7 +2724,7 @@ we'll come to them:
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Ruslan Prakapchuk</p>
-<p class="date">Created: 2026-12-08 Tue 13:33</p>
+<p class="date">Created: 2026-12-08 Tue 15:47</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

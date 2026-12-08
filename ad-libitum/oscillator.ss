@@ -12,23 +12,20 @@
   ;; <phasor>
   (define (dynamic-phasor frequency phase0)
     (let ([previous-times (make-channel-vector 0.0)]
-          [previous-phases (make-channel-vector 0.0)])
+          [previous-phases (make-channel-vector 0.0)]
+          [sample-period (inexact (/ *sample-rate*))])
       (~<
        (let* ([previous-time (channel-ref previous-times)]
               [phase-delta (if (< previous-time time)
-                               (/ (<~ frequency) *sample-rate*)
+                               (fl* (->fl (<~ frequency)) sample-period)
                                0.0)]
-              [next-phase (-> (channel-ref previous-phases)
-                              (+ phase-delta)
-                              (mod 1.0))])
+              [next-phase (flfrac (fl+ (channel-ref previous-phases) phase-delta))])
          (channel-set! previous-times time)
          (channel-set! previous-phases next-phase)
-         (-> (<~ phase0)
-             (+ next-phase)
-             (mod 1.0))))))
+         (flfrac (fl+ (->fl (<~ phase0)) next-phase))))))
   
   (define~ (static-phasor frequency phase0)
-    (-> time (* frequency) (+ phase0) (mod 1.0)))
+    (flfrac (fl+ (fl* (->fl time) frequency) phase0)))
   
   (define (->signal x)
     (if (number? x)
@@ -49,10 +46,10 @@
 
   ;; <waveforms>
   (define~ (sine phase)
-    (sin (* 2π (<~ phase))))
+    (flsin (fl* 2π (->fl (<~ phase)))))
   
   (define~ (cosine phase)
-    (cos (* 2π (<~ phase))))
+    (flcos (fl* 2π (->fl (<~ phase)))))
   
   (define~ (square phase)
     (if (< (<~ phase) 0.5)
@@ -66,27 +63,27 @@
         -1.0))
   
   (define~ (tri phase)
-    (let ([phase (<~ phase)])
-      (if (< phase 0.5)
-          (- (* 4.0 phase) 1.0)
-          (+ (* -4.0 phase) 3.0))))
+    (let ([phase (->fl (<~ phase))])
+      (if (fl< phase 0.5)
+          (fl- (fl* 4.0 phase) 1.0)
+          (fl+ (fl* -4.0 phase) 3.0))))
   
   (define~ (saw phase)
-    (- (* 2.0 (<~ phase)) 1.0))
+    (fl- (fl* 2.0 (->fl (<~ phase))) 1.0))
   
   (define (sampler table phase)
     (let* ([N (vector-length (vector-ref table 0))]
            [N-1 (- N 1)]
            [n (fixnum->flonum N)])
-      (~< (let ([position (* n (<~ phase))])
+      (~< (let ([position (fl* n (->fl (<~ phase)))])
             (let ([i (-> position
                          (fltruncate)
                          (flonum->fixnum)
                          (clamp 0 N-1))]
-                  [a (mod position 1.0)]
+                  [a (flfrac position)]
                   [table (channel-ref table)])
-              (+ (* (- 1.0 a) (vector-ref table i))
-                 (* a (vector-ref table (mod (+ i 1) N)))))))))
+              (+ (* (fl- 1.0 a) (vector-ref table i))
+                 (* a (vector-ref table (fxmodulo (fx+ i 1) N)))))))))
   
   (define (unroll signal base-frequency)
     (let* ([n (-> *sample-rate* (/ base-frequency) (round) (exact))]

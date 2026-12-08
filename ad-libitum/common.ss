@@ -3,7 +3,7 @@
   (export voodoo λ id >>> >> -> ->>
           compose ∘ pi two-pi π 2π clamp
           choice random-choice
-          random-amplitude
+          random-amplitude ->fl flfrac
           amp->dB dB->amp midi-pitch->frequency frequency->midi-pitch
           *channels* *sample-rate* *sample-angular-period*)
   (import (chezscheme)
@@ -51,6 +51,16 @@
      [(> value end) end]
      [else value]))
   ;; </basic-math>
+
+  ;; <flonum-math>
+  (define-syntax ->fl
+    (syntax-rules ()
+      [(_ e) (let ([v e]) (if (flonum? v) v (inexact v)))]))
+  
+  (define-syntax flfrac
+    (syntax-rules ()
+      [(_ e) (let ([x e]) (fl- x (flfloor x)))]))
+  ;; </flonum-math>
 
   (define (amp->dB x)
     (* 20.0 (log x 10.0)))

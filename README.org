@@ -142,7 +142,8 @@ fix is valuable as well, including spelling and grammar.
 Ad Libitum is a literate program: =README.org= and =TTEM.org= are the source of
 truth, and =*.ss= files are tangled from them. Edit Org files, then run ~make
 tangle~ (requires =./tangle=, built with ~make tangler~ from =tangle.nim=, which
-needs [[https://nim-lang.org][Nim]], and GNU parallel) and ~make test~. ~make
+needs [[https://nim-lang.org][Nim]], and GNU parallel) and ~make test~ (and
+~make bench~ when touching signal code, see Benchmarks section). ~make
 export~ regenerates HTML (requires Emacs with =htmlize= and =org-html-themes=
 submodule).
 
@@ -171,6 +172,16 @@ Ad Libitum is released under the [[file:LICENSE][MIT License]].
    second of audio time. The signal keeps being called, so fixing a
    =live-signal= in place brings the sound back without =play!=.
 
+   Errors aren't the only way a signal can break. =chez-soundio= writes samples
+   with =foreign-set! 'float=, which accepts only flonums, and it does so
+   outside of our guard: a signal returning an exact number (like =(~< 1)=),
+   =#f= or void would kill the audio thread for good. So every sample passes
+   =->sample=: exact reals are converted, non-reals and NaN (typically a filter
+   which blew up) are reported and replaced with silence, and everything is
+   clipped to [-1, 1], which also turns infinities into something your ears and
+   speakers survive. The audio device would clip anyway, so clipping changes
+   nothing for well-behaved signals.
+
    The same small reporting helper is shared by every thread which runs user
    code (audio, scheduler, MIDI):
 
@@ -194,6 +205,17 @@ Ad Libitum is released under the [[file:LICENSE][MIT License]].
    =AD_LIBITUM_NO_AUDIO=. In that mode stream is not opened, sample rate and
    channel count get sensible defaults, and =start=/=stop= do nothing.
 
+   Audio devices disappear mid-session: an interface gets unplugged, headphones
+   run out of battery. =chez-soundio= notices a failed or silent stream, reopens
+   the default output device and carries the audio clock over, so =now= never
+   jumps back and scheduled events keep their order. We only print what
+   happened. =*sample-rate*= and =*channels*= are fixed at load time, so
+   =chez-soundio= asks the new device for the same sample rate and keeps asking
+   our signals for the same channels, giving silence to extra device channels.
+   If the new device's sample rate or channel count differ, the message says
+   so: wrong sample rate detunes oscillators, and the cure is to restart Ad
+   Libitum.
+
 #+NAME: sound
 #+BEGIN_SRC scheme
   ;; <sound>
@@ -209,20 +231,43 @@ Ad Libitum is released under the [[file:LICENSE][MIT License]].
 
   (define *last-dsp-error-time* -inf.0)
 
+  (define (report-dsp-error time condition)
+    (when (> time (+ *last-dsp-error-time* 1.0))
+      (set! *last-dsp-error-time* time)
+      (report-error "DSP" condition)))
+
+  (define (bad-sample-condition x)
+    (condition (make-error)
+               (make-message-condition "signal returned a bad sample")
+               (make-irritants-condition (list x))))
+
+  (define (->sample time x)
+    (cond
+     [(flonum? x)
+      (cond
+       [(fl< x -1.0) -1.0]
+       [(fl> x 1.0) 1.0]
+       [(fl= x x) x]
+       [else (report-dsp-error time (bad-sample-condition x)) 0.0])]
+     [(real? x) (->sample time (inexact x))]
+     [else (report-dsp-error time (bad-sample-condition x)) 0.0]))
+
   (define (write-callback time channel)
     (set! *time* time)
-    (guard (e [else
-               (when (> time (+ *last-dsp-error-time* 1.0))
-                 (set! *last-dsp-error-time* time)
-                 (report-error "DSP" e))
-               0.0])
-      (*dsp* time channel)))
+    (->sample time
+              (guard (e [else (report-dsp-error time e) 0.0])
+                (*dsp* time channel))))
 
   (define *no-audio?* (and (getenv "AD_LIBITUM_NO_AUDIO") #t))
 
+  (define (report-audio message)
+    (guard (_ [else #f])
+      (printf "Ad Libitum audio: ~a\n" message)
+      (flush-output-port)))
+
   (define *sound-out*
     (and (not *no-audio?*)
-         (soundio:open-default-out-stream write-callback)))
+         (soundio:open-default-out-stream write-callback report-audio)))
   (define *sample-rate*
     (if *sound-out* (soundio:sample-rate *sound-out*) 44100))
   (define *channels*
@@ -873,6 +918,26 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
   ;; </basic-math>
 #+END_SRC
 
+   Signals are free to return any real number, but audio code runs much faster
+   on flonums: =fl= operations are cheaper than generic ones, and when Chez
+   knows that values are flonums it keeps intermediate results unboxed, without
+   allocating. Hot signals convert their inputs once with =->fl= (a no-op for
+   flonums) and then use =fl= operations. =flfrac= is the fractional part, the
+   same as =(mod x 1.0)= for flonums.
+
+#+NAME: flonum-math
+#+BEGIN_SRC scheme
+  ;; <flonum-math>
+  (define-syntax ->fl
+    (syntax-rules ()
+      [(_ e) (let ([v e]) (if (flonum? v) v (inexact v)))]))
+
+  (define-syntax flfrac
+    (syntax-rules ()
+      [(_ e) (let ([x e]) (fl- x (flfloor x)))]))
+  ;; </flonum-math>
+#+END_SRC
+
 ** Generators
 
    Sound is about motion. About our mean of sensing somewhat periodic motion
@@ -1105,28 +1170,28 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
    from several other signals could make it move too fast. We need additional
    check to protect it.
 
+   Oscillators run for every sample of every voice, so they use =->fl= and
+   =fl= arithmetic (see Math section).
+
 #+NAME: phasor
 #+BEGIN_SRC scheme
   ;; <phasor>
   (define (dynamic-phasor frequency phase0)
     (let ([previous-times (make-channel-vector 0.0)]
-          [previous-phases (make-channel-vector 0.0)])
+          [previous-phases (make-channel-vector 0.0)]
+          [sample-period (inexact (/ *sample-rate*))])
       (~<
        (let* ([previous-time (channel-ref previous-times)]
               [phase-delta (if (< previous-time time)
-                               (/ (<~ frequency) *sample-rate*)
+                               (fl* (->fl (<~ frequency)) sample-period)
                                0.0)]
-              [next-phase (-> (channel-ref previous-phases)
-                              (+ phase-delta)
-                              (mod 1.0))])
+              [next-phase (flfrac (fl+ (channel-ref previous-phases) phase-delta))])
          (channel-set! previous-times time)
          (channel-set! previous-phases next-phase)
-         (-> (<~ phase0)
-             (+ next-phase)
-             (mod 1.0))))))
+         (flfrac (fl+ (->fl (<~ phase0)) next-phase))))))
 
   (define~ (static-phasor frequency phase0)
-    (-> time (* frequency) (+ phase0) (mod 1.0)))
+    (flfrac (fl+ (fl* (->fl time) frequency) phase0)))
 
   (define (->signal x)
     (if (number? x)
@@ -1152,10 +1217,10 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
 #+BEGIN_SRC scheme
   ;; <waveforms>
   (define~ (sine phase)
-    (sin (* 2π (<~ phase))))
+    (flsin (fl* 2π (->fl (<~ phase)))))
 
   (define~ (cosine phase)
-    (cos (* 2π (<~ phase))))
+    (flcos (fl* 2π (->fl (<~ phase)))))
 
   (define~ (square phase)
     (if (< (<~ phase) 0.5)
@@ -1169,27 +1234,27 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
         -1.0))
 
   (define~ (tri phase)
-    (let ([phase (<~ phase)])
-      (if (< phase 0.5)
-          (- (* 4.0 phase) 1.0)
-          (+ (* -4.0 phase) 3.0))))
+    (let ([phase (->fl (<~ phase))])
+      (if (fl< phase 0.5)
+          (fl- (fl* 4.0 phase) 1.0)
+          (fl+ (fl* -4.0 phase) 3.0))))
 
   (define~ (saw phase)
-    (- (* 2.0 (<~ phase)) 1.0))
+    (fl- (fl* 2.0 (->fl (<~ phase))) 1.0))
 
   (define (sampler table phase)
     (let* ([N (vector-length (vector-ref table 0))]
            [N-1 (- N 1)]
            [n (fixnum->flonum N)])
-      (~< (let ([position (* n (<~ phase))])
+      (~< (let ([position (fl* n (->fl (<~ phase)))])
             (let ([i (-> position
                          (fltruncate)
                          (flonum->fixnum)
                          (clamp 0 N-1))]
-                  [a (mod position 1.0)]
+                  [a (flfrac position)]
                   [table (channel-ref table)])
-              (+ (* (- 1.0 a) (vector-ref table i))
-                 (* a (vector-ref table (mod (+ i 1) N)))))))))
+              (+ (* (fl- 1.0 a) (vector-ref table i))
+                 (* a (vector-ref table (fxmodulo (fx+ i 1) N)))))))))
 
   (define (unroll signal base-frequency)
     (let* ([n (-> *sample-rate* (/ base-frequency) (round) (exact))]
@@ -1449,7 +1514,8 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
     (* a a Δx))
 
   (define (quartic-curve a Δx)
-    (* (expt a 4.0) Δx))
+    (let ([a² (* a a)])
+      (* a² a² Δx)))
 
   (define instant-transition (cut transition instant-curve unit <>))
   (define linear-transition (cut transition linear-curve <> <>))
@@ -1573,6 +1639,11 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
   ;; </delay>
 #+END_SRC
 
+   Delay lines are =flvector=s: they hold raw doubles, so writing a sample
+   neither allocates a flonum nor makes the garbage collector rescan a huge
+   old vector which keeps pointing to fresh objects. Delay in samples is
+   clamped while still a flonum, then rounded to an index.
+
 #+NAME: echo
 #+BEGIN_SRC scheme
   ;; <echo>
@@ -1583,26 +1654,28 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
   (define (make-echo max-line-duration)
     (λ (delay feedback signal)
       (let* ([line-size (exact (ceiling (* max-line-duration *sample-rate*)))]
+             [max-delay (inexact (- line-size 1))]
              [lines (make-channel-vector)]
              [cursor -1])
         (do ([channel 0 (+ channel 1)])
             ((= channel *channels*) 0)
-          (channel-set! lines (make-vector line-size 0.0)))
+          (channel-set! lines (make-flvector line-size 0.0)))
         (~<
          (when (zero? channel)
-           (set! cursor (mod (+ cursor 1) line-size)))
+           (set! cursor (fxmodulo (fx+ cursor 1) line-size)))
          (let ([line (channel-ref lines)]
                [x (<~ signal)]
                [delay (-> (<~ delay)
                           (* *sample-rate*)
-                          (round)
-                          (exact)
-                          (clamp 1 (- line-size 1)))]
+                          (inexact)
+                          (clamp 1.0 max-delay)
+                          (flround)
+                          (flonum->fixnum))]
                [feedback (<~ feedback)])
-           (let* ([i (mod (+ line-size (- cursor delay)) line-size)]
-                  [y (vector-ref line i)]
-                  [z (+ x (* feedback y))])
-             (vector-set! line cursor z)
+           (let* ([i (fxmodulo (fx- cursor delay) line-size)]
+                  [y (flvector-ref line i)]
+                  [z (inexact (+ x (* feedback y)))])
+             (flvector-set! line cursor z)
              z))))))
 
   (define echo (make-echo *max-line-duration-fast*))
@@ -1614,15 +1687,15 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
 #+BEGIN_SRC scheme
   ;; <lpf>
   (define (lpf-frequency->α frequency)
-    (let ([k (* frequency *sample-angular-period*)])
-      (/ k (+ k 1))))
+    (let ([k (fl* (->fl frequency) *sample-angular-period*)])
+      (fl/ k (fl+ k 1.0))))
 
   (define (lpf frequency x)
     (let ([ys (make-channel-vector 0.0)])
       (~<
        (let* ([y-1 (channel-ref ys)]
               [α (lpf-frequency->α (<~ frequency))])
-         (let ([y (+ y-1 (* α (- (<~ x) y-1)))])
+         (let ([y (fl+ y-1 (fl* α (fl- (->fl (<~ x)) y-1)))])
            (channel-set! ys y)
            y)))))
   ;; </lpf>
@@ -1632,8 +1705,8 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
 #+BEGIN_SRC scheme
   ;; <hpf>
   (define (hpf-frequency->α frequency)
-    (let ([k (* frequency *sample-angular-period*)])
-      (/ (+ k 1))))
+    (let ([k (fl* (->fl frequency) *sample-angular-period*)])
+      (fl/ (fl+ k 1.0))))
 
   (define (hpf frequency x)
     (let ([xs (make-channel-vector 0.0)]
@@ -1641,14 +1714,24 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
       (~<
        (let ([x-1 (channel-ref xs)]
              [y-1 (channel-ref ys)]
-             [x (<~ x)]
+             [x (->fl (<~ x))]
              [α (hpf-frequency->α (<~ frequency))])
-         (let ([y (* α (+ y-1 (- x x-1)))])
+         (let ([y (fl* α (fl+ y-1 (fl- x x-1)))])
            (channel-set! xs x)
            (channel-set! ys y)
            y)))))
   ;; </hpf>
 #+END_SRC
+
+   Biquad coefficients take a =sin=, a =cos= and a handful of divisions to
+   compute. Cutoff and Q usually change much slower than once per sample (and
+   often don't change at all), so each channel keeps the coefficients,
+   normalized by =a0=, together with Q and frequency they were computed for,
+   and recomputes them only when either changes.
+
+   The input is converted with =->fl= once and everything else is done with
+   =fl= operations (see Math section), so filtering a sample allocates only its
+   result.
 
 #+NAME: make-biquad-filter
 #+BEGIN_SRC scheme
@@ -1658,32 +1741,49 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
       (let ([xs-1 (make-channel-vector 0.0)]
             [xs-2 (make-channel-vector 0.0)]
             [ys-1 (make-channel-vector 0.0)]
-            [ys-2 (make-channel-vector 0.0)])
+            [ys-2 (make-channel-vector 0.0)]
+            ;; Q and frequency the coefficients were computed for
+            [Qs (make-channel-vector #f)]
+            [frequencies (make-channel-vector #f)]
+            ;; b0 b1 b2 a1 a2, already divided by a0
+            [coefficients (make-channel-vector)])
+        (do ([channel 0 (+ channel 1)])
+            ((= channel *channels*))
+          (channel-set! coefficients (make-flvector 5 0.0)))
         (~<
-         (let ([x-1 (channel-ref xs-1)]
-               [x-2 (channel-ref xs-2)]
-               [y-1 (channel-ref ys-1)]
-               [y-2 (channel-ref ys-2)]
-               [x (<~ x)]
+         (let ([x (->fl (<~ x))]
                [Q (<~ Q)]
-               [frequency (<~ frequency)])
-           (let* ([ω (* frequency *sample-angular-period*)]
-                  [sin-ω (sin ω)]
-                  [cos-ω (cos ω)]
-                  [α (/ sin-ω (* 2.0 Q))])
-             (let-values ([(b0 b1 b2 a0 a1 a2) (make-coefficients sin-ω cos-ω α)])
-               (let ([y (-
-                         (+
-                          (* (/ b0 a0) x)
-                          (* (/ b1 a0) x-1)
-                          (* (/ b2 a0) x-2))
-                         (* (/ a1 a0) y-1)
-                         (* (/ a2 a0) y-2))])
-                 (channel-set! xs-1 x)
-                 (channel-set! xs-2 x-1)
-                 (channel-set! ys-1 y)
-                 (channel-set! ys-2 y-1)
-                 y))))))))
+               [frequency (<~ frequency)]
+               [c (channel-ref coefficients)])
+           (unless (and (eqv? Q (channel-ref Qs))
+                        (eqv? frequency (channel-ref frequencies)))
+             (let* ([ω (fl* (->fl frequency) *sample-angular-period*)]
+                    [sin-ω (flsin ω)]
+                    [cos-ω (flcos ω)]
+                    [α (fl/ sin-ω (fl* 2.0 (->fl Q)))])
+               (let-values ([(b0 b1 b2 a0 a1 a2) (make-coefficients sin-ω cos-ω α)])
+                 (let ([a0⁻¹ (fl/ a0)])
+                   (flvector-set! c 0 (fl* b0 a0⁻¹))
+                   (flvector-set! c 1 (fl* b1 a0⁻¹))
+                   (flvector-set! c 2 (fl* b2 a0⁻¹))
+                   (flvector-set! c 3 (fl* a1 a0⁻¹))
+                   (flvector-set! c 4 (fl* a2 a0⁻¹)))))
+             (channel-set! Qs Q)
+             (channel-set! frequencies frequency))
+           (let* ([x-1 (channel-ref xs-1)]
+                  [x-2 (channel-ref xs-2)]
+                  [y-1 (channel-ref ys-1)]
+                  [y-2 (channel-ref ys-2)]
+                  [y (fl- (fl+ (fl* (flvector-ref c 0) x)
+                               (fl* (flvector-ref c 1) x-1)
+                               (fl* (flvector-ref c 2) x-2))
+                          (fl* (flvector-ref c 3) y-1)
+                          (fl* (flvector-ref c 4) y-2))])
+             (channel-set! xs-1 x)
+             (channel-set! xs-2 x-1)
+             (channel-set! ys-1 y)
+             (channel-set! ys-2 y-1)
+             y))))))
   ;; </make-biquad-filter>
 #+END_SRC
 
@@ -2048,7 +2148,7 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
     (export voodoo λ id >>> >> -> ->>
             compose ∘ pi two-pi π 2π clamp
             choice random-choice
-            random-amplitude
+            random-amplitude ->fl flfrac
             amp->dB dB->amp midi-pitch->frequency frequency->midi-pitch
             *channels* *sample-rate* *sample-angular-period*)
     (import (chezscheme)
@@ -2071,6 +2171,7 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
 
     <<compose>>
     <<basic-math>>
+    <<flonum-math>>
     <<unit-conversion>>
     <<choice>>
 
@@ -2278,7 +2379,8 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
 #+NAME: sound.ss
 #+BEGIN_SRC scheme :tangle ad-libitum/sound.ss :noweb yes :mkdirp yes :paddle no
   (library (ad-libitum sound (1))
-    (export start stop set-dsp! hush! *sample-rate* *channels* now)
+    (export start stop set-dsp! hush! *sample-rate* *channels* now
+            write-callback)
     (import (chezscheme) (prefix (soundio) soundio:))
     <<sound>>
     )
@@ -2336,7 +2438,9 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
 
    Tests don't need audio device: run them with =make test=, which sets
    =AD_LIBITUM_NO_AUDIO=. Every test file is a standalone script which exits
-   with non-zero status on failure.
+   with non-zero status on failure. =make test= also runs =chez-soundio='s own
+   test, which checks recovery from stream errors and stalls on libsoundio's
+   dummy backend.
 
 #+NAME: test-runner.ss
 #+BEGIN_SRC  scheme :tangle ad-libitum/test-runner.ss :noweb yes :mkdirp yes :paddle no
@@ -2525,7 +2629,48 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
      (test-approximate "lpf passes DC" 1.0 (vector-ref out 44099) 1e-6))
 
    (let ([out (render (filter:hpf (constant 100.0) unit) 44100)])
-     (test-approximate "hpf blocks DC" 0.0 (vector-ref out 44099) 1e-6)))
+     (test-approximate "hpf blocks DC" 0.0 (vector-ref out 44099) 1e-6))
+
+   ;; exact zero feedback makes (* feedback y) exact
+   (test-approximate "echo with exact feedback" 1.0
+     ((filter:echo (constant 0.1) (constant 0) unit) 0.0 0)
+     1e-12)
+
+   ;; cached biquad coefficients must match per-sample computation,
+   ;; both for static and for modulated cutoff
+   (let ()
+     (define (reference-lpf Q frequency x n)
+       (let ([out (make-vector n 0.0)])
+         (let loop ([i 0] [x-1 0.0] [x-2 0.0] [y-1 0.0] [y-2 0.0])
+           (if (= i n)
+               out
+               (let* ([t (/ (inexact i) *sample-rate*)]
+                      [x (x t 0)]
+                      [ω (* (frequency t 0) *sample-angular-period*)]
+                      [α (/ (sin ω) (* 2.0 (Q t 0)))]
+                      [b0 (* 0.5 (- 1.0 (cos ω)))]
+                      [b1 (- 1.0 (cos ω))]
+                      [a0 (+ 1.0 α)]
+                      [a1 (* -2.0 (cos ω))]
+                      [a2 (- 1.0 α)]
+                      [y (/ (- (+ (* b0 x) (* b1 x-1) (* b0 x-2))
+                               (* a1 y-1) (* a2 y-2))
+                            a0)])
+                 (vector-set! out i y)
+                 (loop (+ i 1) x x-1 y y-1))))))
+     (define x (~< (sin (* 2π 1000.0 time))))
+     (define static (constant 800.0))
+     (define sweep (~< (+ 800.0 (* 400.0 (sin (* 2π 5.0 time))))))
+     (test-approximate "biquad lpf, static cutoff" 0.0
+       (vector-max-difference difference
+                              (render (filter:biquad-lpf (constant 2.0) static x) 4410)
+                              (reference-lpf (constant 2.0) static x 4410))
+       1e-9)
+     (test-approximate "biquad lpf, modulated cutoff" 0.0
+       (vector-max-difference difference
+                              (render (filter:biquad-lpf (constant 2.0) sweep x) 4410)
+                              (reference-lpf (constant 2.0) sweep x 4410))
+       1e-9)))
 
   (finish-tests)
 #+END_SRC
@@ -2567,6 +2712,35 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
    (test-approximate "major third in major scale"
      (* 440.0 third-interval) (caddr (make-scale 440.0 major-scale)) 1e-9))
 
+  (finish-tests)
+#+END_SRC
+
+#+NAME: test-sound.ss
+#+BEGIN_SRC  scheme :tangle ad-libitum/test-sound.ss :noweb yes :mkdirp yes :paddle no
+  (load "ad-libitum/test-runner.ss")
+
+  (import (prefix (ad-libitum sound) sound:))
+
+  (define (sample-of value)
+    (sound:set-dsp! (λ (time channel) value))
+    (sound:write-callback 0.0 0))
+
+  (test-group
+   "sound"
+   (test-eqv "flonum passes" 0.5 (sample-of 0.5))
+   (test-eqv "exact integer is converted" 1.0 (sample-of 1))
+   (test-eqv "exact rational is converted" 0.5 (sample-of 1/2))
+   (test-eqv "clipped from above" 1.0 (sample-of 2.0))
+   (test-eqv "clipped from below" -1.0 (sample-of -3.0))
+   (test-eqv "infinity is clipped" 1.0 (sample-of +inf.0))
+   (test-eqv "NaN is silenced" 0.0 (sample-of +nan.0))
+   (test-eqv "void is silenced" 0.0 (sample-of (void)))
+   (test-eqv "#f is silenced" 0.0 (sample-of #f))
+   (sound:set-dsp! (λ (time channel) (car '())))
+   (test-eqv "error is silenced" 0.0 (sound:write-callback 1.0 0))
+   (test-eqv "now follows audio time" 1.0 (sound:now)))
+
+  (sound:hush!)
   (finish-tests)
 #+END_SRC
 
@@ -2629,4 +2803,178 @@ Chez Scheme 9.5; it works with Chez Scheme 10.4.
      (test-equal "running callback doesn't block scheduling" #t observed?)))
 
   (finish-tests)
+#+END_SRC
+
+** Benchmarks
+
+   =make bench= renders several typical compositions offline, sample by sample
+   through the same =write-callback= the audio thread uses, and reports for each
+   one how many times faster than real time it runs, CPU time and allocation
+   per frame (all channels of one sample), share of time spent in garbage
+   collection and the longest collection pause. Real-time factor tells how much
+   headroom is left, and the pause should stay well below audio buffer
+   duration (printed when sound starts). Pass seconds of audio to render with
+   =make bench SECONDS=30=, and set =ONLY= to a composition name to run just
+   that one.
+
+#+NAME: bench.ss
+#+BEGIN_SRC  scheme :tangle bench.ss :noweb yes :mkdirp yes :paddle no
+  <<add-library-directories>>
+
+  <<voodoo-settings>>
+
+  (import (chezscheme)
+          (srfi s42 eager-comprehensions)
+          (ad-libitum common)
+          (ad-libitum signal)
+          (prefix (ad-libitum control) ctrl:)
+          (prefix (ad-libitum oscillator) osc:)
+          (prefix (ad-libitum envelope) env:)
+          (prefix (ad-libitum filter) filter:)
+          (prefix (ad-libitum instrument) inst:)
+          (prefix (ad-libitum noise) noise:)
+          (prefix (ad-libitum sound) sound:))
+
+  (define seconds
+    (let ([args (command-line-arguments)])
+      (if (null? args) 10 (string->number (car args)))))
+
+  (define only (getenv "ONLY"))
+
+  ;; GC pauses
+
+  (define (seconds-of t) (+ (time-second t) (/ (time-nanosecond t) 1e9)))
+
+  (define gc-count 0)
+  (define max-gc-pause 0.0)
+
+  (collect-request-handler
+   (λ ()
+     (let ([start (current-time 'time-monotonic)])
+       (collect)
+       (let ([pause (seconds-of
+                     (time-difference (current-time 'time-monotonic) start))])
+         (set! gc-count (+ gc-count 1))
+         (set! max-gc-pause (max max-gc-pause pause))))))
+
+  ;; render like chez-soundio does, into a buffer of 1024 frames
+
+  (define buffer (make-bytevector (* 4 *channels* 1024)))
+
+  (define (render frames)
+    (let ([sample-period (inexact (/ *sample-rate*))])
+      (let loop ([start 0])
+        (when (< start frames)
+          (let ([n (min 1024 (- frames start))])
+            (do ([frame 0 (+ frame 1)]) ((= frame n))
+              (let ([time (fl* (fixnum->flonum (+ start frame)) sample-period)])
+                (do ([channel 0 (+ channel 1)]) ((= channel *channels*))
+                  (bytevector-ieee-single-native-set!
+                   buffer
+                   (* 4 (+ (* frame *channels*) channel))
+                   (sound:write-callback time channel)))))
+            (loop (+ start n)))))))
+
+  (define (bench name make-signal)
+    (when (or (not only) (string=? only name))
+      (sound:set-dsp! (make-signal))
+      (collect (collect-maximum-generation))
+      (set! gc-count 0)
+      (set! max-gc-pause 0.0)
+      (let ([frames (* seconds *sample-rate*)]
+            [before (statistics)])
+        (render frames)
+        (let* ([stats (sstats-difference (statistics) before)]
+               [cpu (seconds-of (sstats-cpu stats))]
+               [gc (seconds-of (sstats-gc-cpu stats))])
+          (printf "~24a ~6,1fx RT ~7,0f ns/frame ~7,0f B/frame  GC ~4,1f% ~5d GCs, max pause ~5,2f ms\n"
+                  name
+                  (/ seconds cpu)
+                  (/ (* cpu 1e9) frames)
+                  (/ (sstats-bytes stats) frames)
+                  (* 100 (/ gc cpu))
+                  gc-count
+                  (* 1000 max-gc-pause))))))
+
+  ;; compositions
+
+  (define (mix* signals) (apply mix signals))
+
+  (define (adsr start duration)
+    (env:adsr (~< start) (~< (+ start duration))
+              (~< 0.01) (~< 0.1) (~< 0.7) (~< 0.3)))
+
+  (bench "sine" (λ () (*~ (~< 0.2) (osc:sine/// 440.0))))
+
+  (bench "vibrato"
+         (λ () (osc:sine/// (+~ (~< 440.0) (*~ (~< 5.0) (osc:sine/// 6.0))))))
+
+  (bench "additive, 16 partials"
+         (λ ()
+           (let ([f (~< 110.0)])
+             (mix* (list-ec (: k 1 17)
+                            (*~ (~< (/ 1.0 k))
+                                (osc:sine/// (*~ (~< (inexact k)) f) (~< 0.0))))))))
+
+  (define (subtractive-voice frequency start cutoff)
+    (*~ (adsr start 2.0)
+        (filter:biquad-lpf (~< 2.0)
+                           cutoff
+                           (+~ (osc:saw/// frequency)
+                               (osc:pulse/// (~< 0.3) (* 1.01 frequency))))))
+
+  (bench "subtractive, 8 voices"
+         (λ ()
+           (mix* (list-ec (: i 8)
+                          (subtractive-voice (* 110.0 (+ 1 i)) (* 0.25 i)
+                                             (~< 1200.0))))))
+
+  (bench "filter sweep, 8 voices"
+         (λ ()
+           (mix* (list-ec (: i 8)
+                          (subtractive-voice
+                           (* 110.0 (+ 1 i)) (* 0.25 i)
+                           (+~ (~< 1200.0) (*~ (~< 800.0) (osc:sine/// 0.5))))))))
+
+  (bench "drums and echo"
+         (λ ()
+           (let* ([beat 0.5]
+                  [kick-start (~< (* beat (floor (/ time beat))))]
+                  [kick-envelope (env:impulse kick-start (+~ kick-start (~< 0.01)))]
+                  [kick (*~ kick-envelope
+                            (osc:sine/// (+~ (~< 50.0) (*~ (~< 200.0) kick-envelope))))]
+                  [hat-start (~< (+ 0.25 (* beat (floor (/ time beat)))))]
+                  [hat (*~ (env:impulse hat-start (+~ hat-start (~< 0.002)))
+                           (filter:biquad-hpf (~< 1.0) (~< 8000.0) noise:white))])
+             (filter:echo (~< 0.375) (~< 0.4) (+~ kick (*~ (~< 0.3) hat))))))
+
+  (bench "wavetable, 8 voices"
+         (λ ()
+           (let ([table (osc:unroll (osc:tri/// 110.0) 110.0)])
+             (mix* (list-ec (: k 1 9) (osc:sampler/// table (* 110.0 k)))))))
+
+  (bench "transitions"
+         (λ ()
+           (ctrl:define-control frequency 440.0)
+           (ctrl:define-control amplitude 0.2)
+           (*~ (env:linear-transition (~< 0.05) amplitude~)
+               (osc:sine/// (env:quadratic-transition (~< 0.05) frequency~)))))
+
+  (bench "polyphony, 16 voices"
+         (λ ()
+           (let-values ([(signal play-note)
+                         (inst:make-polyphony
+                          16
+                          (λ (frequency start)
+                            (*~ (env:adsr (~< start) (~< (+ start 0.2))
+                                          (~< 0.005) (~< 0.05) (~< 0.5) (~< 0.1))
+                                (osc:tri/// (~< frequency) (~< 0.0)))))])
+             (let ([next 0.0])
+               (~<
+                (when (and (zero? channel) (>= time next))
+                  (play-note (* 220.0 (+ 1 (random 4))) time)
+                  (set! next (+ next 0.1)))
+                (<~ signal))))))
+
+  (sound:hush!)
 #+END_SRC

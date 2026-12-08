@@ -25,9 +25,10 @@ TESTS = \
 	ad-libitum/test-filter.ss \
 	ad-libitum/test-metro.ss \
 	ad-libitum/test-scale.ss \
+	ad-libitum/test-sound.ss \
 	ad-libitum/test-scheduler.ss
 
-.PHONY: all libs tangler tangle export precommit watch test
+.PHONY: all libs tangler tangle export precommit watch test bench
 
 all: libs tangler
 
@@ -58,8 +59,15 @@ precommit: tangle test export
 watch:
 	@ls *.org | entr $(MAKE) tangle
 
+SECONDS ?= 10
+
+bench: libbridge.so
+	AD_LIBITUM_NO_AUDIO=1 $(SCHEME) --script bench.ss $(SECONDS)
+
 test: libbridge.so
 	@for t in $(TESTS); do \
 		echo "== $$t"; \
 		AD_LIBITUM_NO_AUDIO=1 $(SCHEME) --script $$t || exit 1; \
 	done
+	@echo "== chez-soundio/test.ss"
+	@$(SCHEME) --libdirs chez-soundio --script chez-soundio/test.ss
