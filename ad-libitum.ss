@@ -15,14 +15,17 @@
 ;; </add-library-directories>
 
 
-(import (ad-libitum common))
+;; must precede the first import: libraries are compiled when imported
+(collect-maximum-generation 6)
+(collect-generation-radix 2)
+(optimize-level 2)
 
-(voodoo)
 
 (import (chezscheme)
         (srfi s1 lists)
         (srfi s26 cut)
         (srfi s42 eager-comprehensions)
+        (ad-libitum common)
         (ad-libitum signal)
         (prefix (ad-libitum control) ctrl:)
         (prefix (ad-libitum oscillator) osc:)
@@ -52,6 +55,7 @@
 (sound:start)
 (scheduler:init now)
 (scheduler:start)
+;; see "Remote REPL" section before enabling
 ;; (repl:start-repl-server)
 ;; </ad-libitum-init>
 

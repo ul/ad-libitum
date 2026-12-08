@@ -1,6 +1,7 @@
 (library (ad-libitum envelope (1))
   (export adsr impulse
-          transition instant-transition linear-transition quadratic-transition
+          transition instant-transition linear-transition
+          quadratic-transition quartic-transition
           )
   (import (chezscheme)
           (srfi s26 cut)
@@ -9,32 +10,32 @@
           (only (ad-libitum sound) now)
           )
   ;; <adsr>
+  (define (adsr-note-on-level Δt a d s)
+    (cond
+     [(negative? Δt) 0.0]
+     [(and (positive? a) (< Δt a)) (/ Δt a)]
+     [else
+      (let ([Δt (- Δt a)])
+        (if (and (positive? d) (< Δt d))
+            (- 1.0 (* (- 1.0 s) (/ Δt d)))
+            s))]))
+  
   (define~ (adsr start end attack decay sustain release)
-    (let ([end (<~ end)])
+    (let ([start (<~ start)]
+          [end (<~ end)]
+          [a (<~ attack)]
+          [d (<~ decay)]
+          [s (<~ sustain)])
       (if (<= end time)
           ;; NOTE OFF
           (let ([Δt (- time end)]
                 [r (<~ release)])
-            (if (and (positive? r)
-                     (<= Δt r))
-                (* (- 1.0 (/ Δt r)) (<~ sustain))
+            (if (and (positive? r) (< Δt r))
+                (* (- 1.0 (/ Δt r))
+                   (adsr-note-on-level (- end start) a d s))
                 0.0))
           ;; NOTE ON
-          (let ([start (<~ start)])
-            (if (<= start time)
-                (let ([Δt (- time start)]
-                      [a (<~ attack)])
-                  (if (and (positive? a)
-                           (<= Δt a))
-                      (/ Δt a)
-                      (let ([Δt (- Δt a)]
-                            [d (<~ decay)]
-                            [s (<~ sustain)])
-                        (if (and (positive? d)
-                                 (<= Δt d))
-                            (- 1.0 (* (- 1.0 s) (/ Δt d)))
-                            s))))
-                0.0)))))
+          (adsr-note-on-level (- time start) a d s))))
   ;; </adsr>
 
   ;; <impulse>
@@ -78,11 +79,15 @@
     (* a Δx))
   
   (define (quadratic-curve a Δx)
+    (* a a Δx))
+  
+  (define (quartic-curve a Δx)
     (* (expt a 4.0) Δx))
   
   (define instant-transition (cut transition instant-curve unit <>))
   (define linear-transition (cut transition linear-curve <> <>))
   (define quadratic-transition (cut transition quadratic-curve <> <>))
+  (define quartic-transition (cut transition quartic-curve <> <>))
   ;; </transition>
 
   )

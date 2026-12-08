@@ -17,8 +17,8 @@
   (define (voodoo)
     (collect-maximum-generation 6)
     (collect-generation-radix 2)
-    ;; (eval-when (compile) (optimize-level 3))
     (optimize-level 2)
+
     )
 
   ;; symbols

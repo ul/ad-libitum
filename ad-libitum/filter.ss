@@ -17,20 +17,25 @@
   (define *max-line-duration-slow* 10)
   (define *max-line-duration-fast* 1)
   
+  ;; delay is clamped to [1 sample, max-line-duration)
   (define (make-echo max-line-duration)
     (λ (delay feedback signal)
-      (let ([line-size (* max-line-duration *sample-rate*)]
-            [lines (make-channel-vector)]
-            [cursor -1])
+      (let* ([line-size (exact (ceiling (* max-line-duration *sample-rate*)))]
+             [lines (make-channel-vector)]
+             [cursor -1])
         (do ([channel 0 (+ channel 1)])
             ((= channel *channels*) 0)
           (channel-set! lines (make-vector line-size 0.0)))
         (~<
-         (when(zero? channel)
+         (when (zero? channel)
            (set! cursor (mod (+ cursor 1) line-size)))
          (let ([line (channel-ref lines)]
                [x (<~ signal)]
-               [delay (flonum->fixnum (round (* (<~ delay) *sample-rate*)))]
+               [delay (-> (<~ delay)
+                          (* *sample-rate*)
+                          (round)
+                          (exact)
+                          (clamp 1 (- line-size 1)))]
                [feedback (<~ feedback)])
            (let* ([i (mod (+ line-size (- cursor delay)) line-size)]
                   [y (vector-ref line i)]

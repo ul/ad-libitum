@@ -1,3 +1,20 @@
+;; <add-library-directories>
+(define (add-library-directory dir)
+  (library-directories
+   (cons dir (library-directories))))
+
+(define (add-library-directories . dirs)
+  (unless (null? dirs)
+    (add-library-directory (car dirs))
+    (apply add-library-directories (cdr dirs))))
+
+(add-library-directories
+ "./chez-soundio"
+ "./chez-portmidi"
+ "./chez-sockets")
+;; </add-library-directories>
+
+
 (import
  (chezscheme)
  (srfi s42 eager-comprehensions)
@@ -6,56 +23,54 @@
  (ad-libitum signal)
  )
 
+(define (ad-libitum-on-test-end runner)
+  (let ((kind (test-result-ref runner 'result-kind)))
+    (when (memq kind '(fail xpass))
+      (let* ((results (test-result-alist runner))
+             (test-name (assq 'test-name results))
+             (expected-value (assq 'expected-value results))
+             (actual-value (assq 'actual-value results)))
+        (display (if (eq? kind 'xpass) "XPASS" "FAIL"))
+        (when test-name
+          (display " ")
+          (display (cdr test-name)))
+        (newline)
+        (when expected-value
+          (printf "  Expected: ~s\n" (cdr expected-value)))
+        (when actual-value
+          (printf "  Actual:   ~s\n" (cdr actual-value)))))))
 
-(define (test-on-test-end-simple runner)
-  (let ((log (test-runner-aux-value runner))
-        (kind (test-result-ref runner 'result-kind)))
-    (if (memq kind '(fail xpass))
-        (let* ((results (test-result-alist runner))
-               (source-file (assq 'source-file results))
-               (source-line (assq 'source-line results))
-               (test-name (assq 'test-name results))
-               (expected-value (assq 'expected-value results))
-               (actual-value (assq 'actual-value results))
-               )
-          (if (or source-file source-line)
-              (begin
-                (if source-file (display (cdr source-file)))
-                (display ":")
-                (if source-line (display (cdr source-line)))
-                (display ": ")))
-          (display (if (eq? kind 'xpass) "XPASS" "FAIL"))
-          (if test-name
-              (begin
-                (display " ")
-                (display (cdr test-name))))
-          (newline)
-          (printf "Expected: ~s\r\nActual: ~s\r\n"
-                  (cdr expected-value)
-                  (cdr actual-value))))
-    (if (output-port? log)
-        (begin
-          (display "Test end:" log)
-          (newline log)
-          (let loop ((list (test-result-alist runner)))
-            (if (pair? list)
-                (let ((pair (car list)))
-                  ;; Write out properties not written out by on-test-begin.
-                  (if (not (memq (car pair)
-                                 '(test-name source-file source-line source-form)))
-                      (%test-write-result1 pair log))
-                  (loop (cdr list)))))))))
-
-(define (my-test-runner)
+(define *runner*
   (let ((runner (test-runner-simple)))
     (test-runner-reset runner)
-    ;; (test-runner-on-group-begin! runner test-on-group-begin-simple)
-    ;; (test-runner-on-group-end! runner test-on-group-end-simple)
-    ;; (test-runner-on-final! runner test-on-final-simple)
-    ;; (test-runner-on-test-begin! runner test-on-test-begin-simple)
-    (test-runner-on-test-end! runner test-on-test-end-simple)
-    ;; (test-runner-on-bad-count! runner test-on-bad-count-simple)
-    ;; (test-runner-on-bad-end-name! runner test-on-bad-end-name-simple)
+    (test-runner-on-test-end! runner ad-libitum-on-test-end)
     runner))
 
-(test-runner-current (my-test-runner))
+(test-runner-current *runner*)
+
+(define (finish-tests)
+  (exit (if (zero? (+ (test-runner-fail-count *runner*)
+                      (test-runner-xpass-count *runner*)))
+            0
+            1)))
+
+;; feed signal sample by sample to every channel in order, like audio
+;; callback does, and collect channel 0
+(define (render signal n)
+  (let ([out (make-vector n 0.0)])
+    (do-ec (: i n)
+           (: channel *channels*)
+           (let ([x (signal (/ (inexact i) *sample-rate*) channel)])
+             (when (zero? channel)
+               (vector-set! out i x))))
+    out))
+
+(define (vector-max-difference distance a b)
+  (fold-ec 0.0 (: i (vector-length a))
+           (distance (vector-ref a i) (vector-ref b i))
+           max))
+
+(define (difference a b) (abs (- a b)))
+
+(define (sleep-ms ms)
+  (sleep (make-time 'time-duration (* ms 1000000) 0)))

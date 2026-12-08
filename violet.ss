@@ -28,8 +28,8 @@
   (let* ([start (live-value start)]
          [end (live-value end)]
          [freq (live-value freq)]
-         [osc (sine-wave (phasor freq))]
-         [env (adsr start end (~< a) (~< d) (~< s) (~< r))])
+         [osc (osc:sine (osc:phasor freq))]
+         [env (env:adsr start end (~< a) (~< d) (~< s) (~< r))])
     (*~ env osc)))
 
 (define (make-play-note start end frequency)
@@ -42,7 +42,7 @@
 ;; (define end 1.0)
 ;; (define frequency 440.0)
 
-;; (define inst (simple-intrument 'start 'end 'frequency 0.3 0.5 0.8 1.0))
+;; (define inst (simple-instrument 'start 'end 'frequency 0.3 0.5 0.8 1.0))
 ;; (define play-note (make-play-note 'start 'end 'frequency))
 
 ;; (sound:set-dsp! (live-signal 'inst))

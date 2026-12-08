@@ -285,6 +285,7 @@
   (play! (osc:sine/// frequency~))
   (play! (osc:sine/// (env:linear-transition (~< 0.05) frequency~)))
   (play! (osc:sine/// (env:quadratic-transition (~< 0.05) frequency~)))
+  (play! (osc:sine/// (env:quartic-transition (~< 0.05) frequency~)))
   (h!)
 #+END_SRC
 
@@ -1117,11 +1118,17 @@
 
 ** Exercises
 
+   Not written yet.
+
 * Audio and control computations
 
 ** The sampling theorem
 
+   Not written yet.
+
 ** Control
+
+   Not written yet.
 
 ** Control streams
 

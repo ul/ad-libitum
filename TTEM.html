@@ -3,14 +3,14 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2021-09-20 Mon 09:10 -->
+<!-- 2026-12-08 Tue 13:33 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>The Theory and Technique of Electronic Music Exercises in Ad Libitum</title>
-<meta name="generator" content="Org mode" />
 <meta name="author" content="Ruslan Prakapchuk" />
+<meta name="generator" content="Org Mode" />
 <style type="text/css">
- <!--/*--><![CDATA[/*><!--*/
+  #content { max-width: 60em; margin: auto; }
   .title  { text-align: center;
              margin-bottom: .2em; }
   .subtitle { text-align: center;
@@ -31,8 +31,9 @@
   #postamble p, #preamble p { font-size: 90%; margin: .2em; }
   p.verse { margin-left: 3%; }
   pre {
-    border: 1px solid #ccc;
-    box-shadow: 3px 3px 3px #eee;
+    border: 1px solid #e6e6e6;
+    border-radius: 3px;
+    background-color: #f2f2f2;
     padding: 8pt;
     font-family: monospace;
     overflow: auto;
@@ -41,21 +42,22 @@
   pre.src {
     position: relative;
     overflow: auto;
-    padding-top: 1.2em;
   }
   pre.src:before {
     display: none;
     position: absolute;
-    background-color: white;
-    top: -10px;
-    right: 10px;
+    top: -8px;
+    right: 12px;
     padding: 3px;
-    border: 1px solid black;
+    color: #555;
+    background-color: #f2f2f299;
   }
   pre.src:hover:before { display: inline; margin-top: 14px;}
   /* Languages per Org manual */
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
+  pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -70,7 +72,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -190,8 +192,7 @@
     { font-size: 10px; font-weight: bold; white-space: nowrap; }
   .org-info-js_search-highlight
     { background-color: #ffff00; color: #000000; font-weight: bold; }
-  .org-svg { width: 90%; }
-  /*]]>*/-->
+  .org-svg { }
 </style>
 <link rel="stylesheet" type="text/css" href="https://fniessen.github.io/org-html-themes/src/readtheorg_theme/css/htmlize.css"/>
 <link rel="stylesheet" type="text/css" href="https://fniessen.github.io/org-html-themes/src/readtheorg_theme/css/readtheorg.css"/>
@@ -199,83 +200,61 @@
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.4/js/bootstrap.min.js"></script>
 <script type="text/javascript" src="https://fniessen.github.io/org-html-themes/src/lib/js/jquery.stickytableheaders.min.js"></script>
 <script type="text/javascript" src="https://fniessen.github.io/org-html-themes/src/readtheorg_theme/js/readtheorg.js"></script>
-<script type="text/javascript">
-// @license magnet:?xt=urn:btih:e95b018ef3580986a04669f1b5879592219e2a7a&dn=public-domain.txt Public Domain
-<!--/*--><![CDATA[/*><!--*/
-     function CodeHighlightOn(elem, id)
-     {
-       var target = document.getElementById(id);
-       if(null != target) {
-         elem.classList.add("code-highlighted");
-         target.classList.add("code-highlighted");
-       }
-     }
-     function CodeHighlightOff(elem, id)
-     {
-       var target = document.getElementById(id);
-       if(null != target) {
-         elem.classList.remove("code-highlighted");
-         target.classList.remove("code-highlighted");
-       }
-     }
-    /*]]>*///-->
-// @license-end
-</script>
 </head>
 <body>
-<div id="content">
+<div id="content" class="content">
 <h1 class="title">The Theory and Technique of Electronic Music Exercises in Ad Libitum</h1>
-<div id="table-of-contents">
+<div id="table-of-contents" role="doc-toc">
 <h2>Table of Contents</h2>
-<div id="text-table-of-contents">
+<div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org40f526f">1. Sinusoids, amplitude and frequency</a>
+<li><a href="#orgddd513e">1. Sinusoids, amplitude and frequency</a>
 <ul>
-<li><a href="#orgbe3d8ed">1.1. Measures of Amplitude</a></li>
-<li><a href="#org440b04c">1.2. Units of Amplitude</a></li>
-<li><a href="#org1795a59">1.3. Controlling Amplitude</a></li>
-<li><a href="#org2bcbb48">1.4. Frequency</a></li>
-<li><a href="#org8884978">1.5. Synthesizing a sinusoid</a></li>
-<li><a href="#orgfe58253">1.6. Superposing Signals</a></li>
-<li><a href="#org177431a">1.7. Periodic Signals</a></li>
-<li><a href="#org7b3ebf7">1.8. About the Software Examples</a></li>
-<li><a href="#orgf7b8c12">1.9. Examples</a>
+<li><a href="#org03e8446">1.1. Measures of Amplitude</a></li>
+<li><a href="#orgc2c1aee">1.2. Units of Amplitude</a></li>
+<li><a href="#orgc617bac">1.3. Controlling Amplitude</a></li>
+<li><a href="#orge868a80">1.4. Frequency</a></li>
+<li><a href="#org3f1e487">1.5. Synthesizing a sinusoid</a></li>
+<li><a href="#orgb21c5b9">1.6. Superposing Signals</a></li>
+<li><a href="#org445e11e">1.7. Periodic Signals</a></li>
+<li><a href="#org3b1cc87">1.8. About the Software Examples</a></li>
+<li><a href="#org73d3250">1.9. Examples</a>
 <ul>
-<li><a href="#org794f834">1.9.1. Constant amplitude scaler</a></li>
-<li><a href="#orgf0f0e60">1.9.2. Amplitude control in decibels</a></li>
-<li><a href="#org720e655">1.9.3. Smoothed envelope control with an envelope generator</a></li>
-<li><a href="#orga082915">1.9.4. Major triad</a></li>
-<li><a href="#org11e277c">1.9.5. Conversion between frequency and pitch</a></li>
-<li><a href="#org8ec6d2e">1.9.6. More additive synthesis</a></li>
+<li><a href="#org71f9b20">1.9.1. Constant amplitude scaler</a></li>
+<li><a href="#org362e593">1.9.2. Amplitude control in decibels</a></li>
+<li><a href="#org82d632b">1.9.3. Smoothed envelope control with an envelope generator</a></li>
+<li><a href="#orged9fd3f">1.9.4. Major triad</a></li>
+<li><a href="#orgcaff956">1.9.5. Conversion between frequency and pitch</a></li>
+<li><a href="#org39a27f5">1.9.6. More additive synthesis</a></li>
 </ul>
 </li>
-<li><a href="#orge68457c">1.10. Exercises</a></li>
+<li><a href="#org305e14a">1.10. Exercises</a></li>
 </ul>
 </li>
-<li><a href="#orgd28cb34">2. Wavetables and samplers</a>
+<li><a href="#orgc1a55c7">2. Wavetables and samplers</a>
 <ul>
-<li><a href="#org78bfb44">2.1. The Wavetable Oscillator</a></li>
-<li><a href="#org137cc3d">2.2. Sampling</a></li>
-<li><a href="#org3851d0b">2.3. Enveloping samplers</a></li>
-<li><a href="#org7db807a">2.4. Timbre stretching</a></li>
-<li><a href="#org8560452">2.5. Interpolation</a></li>
-<li><a href="#org5c0a771">2.6. Examples</a>
+<li><a href="#org7d3be95">2.1. The Wavetable Oscillator</a></li>
+<li><a href="#org9c7e7bd">2.2. Sampling</a></li>
+<li><a href="#orgcb0649b">2.3. Enveloping samplers</a></li>
+<li><a href="#org2ec3b80">2.4. Timbre stretching</a></li>
+<li><a href="#org23206b8">2.5. Interpolation</a></li>
+<li><a href="#org9b6b27f">2.6. Examples</a>
 <ul>
-<li><a href="#org318e961">2.6.1. Wavetable oscillator</a></li>
-<li><a href="#orgc589e92">2.6.2. Wavetable lookup in general</a></li>
-<li><a href="#orgb12b1a7">2.6.3. Using wavetable as a sampler</a></li>
-<li><a href="#org0b462c2">2.6.4. Looping sampler</a></li>
-<li><a href="#org2b1602e">2.6.5. Overlapping sample looper</a></li>
+<li><a href="#orgc2d3e0f">2.6.1. Wavetable oscillator</a></li>
+<li><a href="#orgeea44dd">2.6.2. Wavetable lookup in general</a></li>
+<li><a href="#org3420f19">2.6.3. Using wavetable as a sampler</a></li>
+<li><a href="#orgb45f4df">2.6.4. Looping sampler</a></li>
+<li><a href="#org3888f3c">2.6.5. Overlapping sample looper</a></li>
 </ul>
 </li>
-<li><a href="#orga97eaa3">2.7. Exercises</a></li>
+<li><a href="#org92b9d0f">2.7. Exercises</a></li>
 </ul>
 </li>
-<li><a href="#org3c1e251">3. Audio and control computations</a>
+<li><a href="#org28b48b6">3. Audio and control computations</a>
 <ul>
-<li><a href="#org84a0bb0">3.1. The sampling theorem</a></li>
-<li><a href="#orgd0316a1">3.2. Control</a></li>
-<li><a href="#orgc389059">3.3. Control streams</a></li>
+<li><a href="#orge53a113">3.1. The sampling theorem</a></li>
+<li><a href="#org5c32c8d">3.2. Control</a></li>
+<li><a href="#org9d21779">3.3. Control streams</a></li>
 </ul>
 </li>
 </ul>
@@ -290,9 +269,8 @@ some pieces of code migrate back to Ad Libitum standard library.
 <p>
 You might want to read this file here <a href="http://ul.mantike.pro/ad-libitum/TTEM.html">http://ul.mantike.pro/ad-libitum/TTEM.html</a>
 </p>
-
-<div id="outline-container-org40f526f" class="outline-2">
-<h2 id="org40f526f"><span class="section-number-2">1</span> Sinusoids, amplitude and frequency</h2>
+<div id="outline-container-orgddd513e" class="outline-2">
+<h2 id="orgddd513e"><span class="section-number-2">1.</span> Sinusoids, amplitude and frequency</h2>
 <div class="outline-text-2" id="text-1">
 <p>
 Ad Libitum deals with continous representation of time, it's expressed as a
@@ -310,8 +288,8 @@ Think about <code>~&lt;</code> as the thing which animates your formula to produ
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sinusoid</span> a &#969; &#966;) (~&lt; (* a (cos (+ (* &#969; time) &#966;)))))
-</pre>
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sinusoid</span> a &#969; &#966;) (~&lt; (* a (cos (+ (* &#969; time) &#966;)))))
+</code></pre>
 </div>
 
 <p>
@@ -321,8 +299,8 @@ of it.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(play! (sinusoid 0.2 2000.0 0.0))
-</pre>
+<pre class="src src-scheme"><code>(play! (sinusoid 0.2 2000.0 0.0))
+</code></pre>
 </div>
 
 <p>
@@ -330,8 +308,8 @@ And the most important function in Ad Libitum — <code>h!</code> hush!
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(h!)
-</pre>
+<pre class="src src-scheme"><code>(h!)
+</code></pre>
 </div>
 
 <p>
@@ -339,7 +317,7 @@ Let's make sinusoid to receive regular frequency instead of angular one.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">&#402;</span>&#8594;&#969; &#402;)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">&#402;</span>&#8594;&#969; &#402;)
   (* 2&#960; &#402;))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">&#969;</span>&#8594;&#402; &#969;)
@@ -350,12 +328,11 @@ Let's make sinusoid to receive regular frequency instead of angular one.
 
 (play! (sinusoid 0.2 440.0 0.0))
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
-
-<div id="outline-container-orgbe3d8ed" class="outline-3">
-<h3 id="orgbe3d8ed"><span class="section-number-3">1.1</span> Measures of Amplitude</h3>
+<div id="outline-container-org03e8446" class="outline-3">
+<h3 id="org03e8446"><span class="section-number-3">1.1.</span> Measures of Amplitude</h3>
 <div class="outline-text-3" id="text-1-1">
 <p>
 This is not a blood pact, but many of Ad Libitum code relies on fact that
@@ -365,7 +342,7 @@ representation of time.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">rms-amplitude</span> window-width s)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">rms-amplitude</span> window-width s)
   (<span style="font-weight: bold;">let</span> ([windows (make-vector *channels*)]
         [N (-&gt; window-width (* *sample-rate*) (ceiling) (exact))]
         [cursor -1])
@@ -379,7 +356,7 @@ representation of time.
        (vector-set! window cursor (&lt;~ s))
        (vector-for-each (<span style="font-weight: bold;">&#955;</span> (y) (set! x (+ x (* y y)))) window)
        (sqrt (/ x N))))))
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -391,9 +368,9 @@ Also note how we make constant signal with <code>(~&lt; 1.0)</code>
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sinusoid</span> a &#402; &#966;)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sinusoid</span> a &#402; &#966;)
   (~&lt; (* (&lt;~ a) (cos (+ (* (&#402;&#8594;&#969; &#402;) time) &#966;)))))
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -402,9 +379,9 @@ Try to increase window width until you get audio buffer underflow glitches.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(play! (sinusoid (rms-amplitude 2/440 (sinusoid (~&lt; 1.0) 440.0 0.0)) 440.0 0.0))
+<pre class="src src-scheme"><code>(play! (sinusoid (rms-amplitude 2/440 (sinusoid (~&lt; 1.0) 440.0 0.0)) 440.0 0.0))
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -412,9 +389,9 @@ Compare with 1.0 peak itself, it's louder!
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(play! (sinusoid (~&lt; 1.0) 440.0 0.0))
+<pre class="src src-scheme"><code>(play! (sinusoid (~&lt; 1.0) 440.0 0.0))
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -422,7 +399,7 @@ Let's throttle <code>rms-amplitude</code> to make it less hungry
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">rms-amplitude</span> window-width s)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">rms-amplitude</span> window-width s)
   (<span style="font-weight: bold;">let</span> ([windows (make-vector *channels*)]
         [N (-&gt; window-width (* *sample-rate*) (ceiling) (exact))]
         [cursor -1]
@@ -445,7 +422,7 @@ Let's throttle <code>rms-amplitude</code> to make it less hungry
 
 (play! (sinusoid (rms-amplitude 1 (+~ (sinusoid (~&lt; 1.0) 440.0 0.0))) 440.0 0.0))
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -462,28 +439,27 @@ as <code>osc:sine</code> (takes phasor signal as input, we'll cover it later) an
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(play! (osc:sine (osc:phasor 440.0 0.0)))
+<pre class="src src-scheme"><code>(play! (osc:sine (osc:phasor 440.0 0.0)))
 (play! (osc:sine/// 440.0 0.0))
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-org440b04c" class="outline-3">
-<h3 id="org440b04c"><span class="section-number-3">1.2</span> Units of Amplitude</h3>
+<div id="outline-container-orgc2c1aee" class="outline-3">
+<h3 id="orgc2c1aee"><span class="section-number-3">1.2.</span> Units of Amplitude</h3>
 <div class="outline-text-3" id="text-1-2">
 <p>
 Convert amplitude to decibels, with a0 = 1e-5 as suggested in TTEM
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">amp-&gt;dB</span> x)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">amp-&gt;dB</span> x)
   (* 20.0 (log (* x 1e5) 10.0)))
 
 (amp-&gt;dB 1.0)
 (amp-&gt;dB 0.5)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -492,12 +468,12 @@ and any one below is just negative. All relations stays the same.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">amp-&gt;dB</span> x)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">amp-&gt;dB</span> x)
   (* 20.0 (log x 10.0)))
 
 (amp-&gt;dB 0.5)
 (amp-&gt;dB 1e-5)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -505,14 +481,14 @@ And convert decibels back to amplitude:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">dB-&gt;amp</span> x)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">dB-&gt;amp</span> x)
   (expt 10.0 (/ x 20.0)))
 
 (dB-&gt;amp -100.0)
 (dB-&gt;amp -50.0)
 (dB-&gt;amp -10.0)
 (dB-&gt;amp 0.0)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -523,8 +499,8 @@ fairly reliably make it sound about one “step” louder.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*volume-step-dB*</span> 3.0)
-</pre>
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">*volume-step-dB*</span> 3.0)
+</code></pre>
 </div>
 
 <p>
@@ -532,12 +508,12 @@ Let's test it!
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sinusoid</span> a &#402; &#966;)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sinusoid</span> a &#402; &#966;)
   (~&lt; (* a (cos (+ (* (&#402;&#8594;&#969; &#402;) time) &#966;)))))
 (play! (sinusoid (dB-&gt;amp -10.0) 440.0 0.0))
 (play! (sinusoid (dB-&gt;amp (- 10.0 *volume-step-dB*)) 440.0 0.0))
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -545,9 +521,8 @@ Try to change step. For that wave personally I hear 2dB difference.
 </p>
 </div>
 </div>
-
-<div id="outline-container-org1795a59" class="outline-3">
-<h3 id="org1795a59"><span class="section-number-3">1.3</span> Controlling Amplitude</h3>
+<div id="outline-container-orgc617bac" class="outline-3">
+<h3 id="orgc617bac"><span class="section-number-3">1.3.</span> Controlling Amplitude</h3>
 <div class="outline-text-3" id="text-1-3">
 <p>
 We already controlled amplitude by multiplying every sample by <code>a</code>
@@ -555,19 +530,18 @@ Let's do it by multiplying sinusoid by constant signal.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(play! (*~ (~&lt; 0.5) (osc:sine/// 440.0)))
+<pre class="src src-scheme"><code>(play! (*~ (~&lt; 0.5) (osc:sine/// 440.0)))
 (play! (*~ (~&lt; 0.2) (osc:sine/// 440.0)))
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-org2bcbb48" class="outline-3">
-<h3 id="org2bcbb48"><span class="section-number-3">1.4</span> Frequency</h3>
+<div id="outline-container-orge868a80" class="outline-3">
+<h3 id="orge868a80"><span class="section-number-3">1.4.</span> Frequency</h3>
 <div class="outline-text-3" id="text-1-4">
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">midi-pitch-&gt;frequency</span> m)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">midi-pitch-&gt;frequency</span> m)
   (* 440.0 (expt 2.0 (/ (- m 69.0) 12.0))))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">frequency-&gt;midi-pitch</span> f)
@@ -576,7 +550,7 @@ Let's do it by multiplying sinusoid by constant signal.
 (play! (osc:sine/// (midi-pitch-&gt;frequency 69)))
 (play! (osc:sine/// (midi-pitch-&gt;frequency 72)))
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -588,8 +562,8 @@ proper timestamps on events.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(midi:start now)
-</pre>
+<pre class="src src-scheme"><code>(midi:start now)
+</code></pre>
 </div>
 
 <p>
@@ -599,8 +573,8 @@ signal which is updated in non-audio rate by calling its setter.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(ctrl:define-control frequency 440.0)
-</pre>
+<pre class="src src-scheme"><code>(ctrl:define-control frequency 440.0)
+</code></pre>
 </div>
 
 <p>
@@ -608,12 +582,12 @@ Let's set callback which will be called for every control change MIDI event.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(midi:set-cc! (<span style="font-weight: bold;">&#955;</span> (t knob value channel)
+<pre class="src src-scheme"><code>(midi:set-cc! (<span style="font-weight: bold;">&#955;</span> (t knob value channel)
                 (frequency-set! (midi-pitch-&gt;frequency value))))
 
 (play! (osc:sine/// frequency~))
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -621,20 +595,19 @@ Notice that abrupt change of frequency cause "pops" discussed in TTEM 1.5
 </p>
 </div>
 </div>
-
-<div id="outline-container-org8884978" class="outline-3">
-<h3 id="org8884978"><span class="section-number-3">1.5</span> Synthesizing a sinusoid</h3>
+<div id="outline-container-org3f1e487" class="outline-3">
+<h3 id="org3f1e487"><span class="section-number-3">1.5.</span> Synthesizing a sinusoid</h3>
 <div class="outline-text-3" id="text-1-5">
 <p>
 To make transition smooth we could use built-in <code>env:linear-transition</code>
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(ctrl:define-control frequency 440.0)
+<pre class="src src-scheme"><code>(ctrl:define-control frequency 440.0)
 
 (play! (osc:sine/// (env:linear-transition (~&lt; 0.05) frequency~)))
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -644,7 +617,7 @@ Any function could schedule itself. It is called temporal recursion.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">swap-frequency</span> i)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">swap-frequency</span> i)
   (<span style="font-weight: bold;">if</span> (zero? i)
       (frequency-set! 440.0)
       (frequency-set! 220.0))
@@ -655,24 +628,24 @@ Any function could schedule itself. It is called temporal recursion.
 (play! (osc:sine/// frequency~))
 (play! (osc:sine/// (env:linear-transition (~&lt; 0.05) frequency~)))
 (play! (osc:sine/// (env:quadratic-transition (~&lt; 0.05) frequency~)))
+(play! (osc:sine/// (env:quartic-transition (~&lt; 0.05) frequency~)))
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-orgfe58253" class="outline-3">
-<h3 id="orgfe58253"><span class="section-number-3">1.6</span> Superposing Signals</h3>
+<div id="outline-container-orgb21c5b9" class="outline-3">
+<h3 id="orgb21c5b9"><span class="section-number-3">1.6.</span> Superposing Signals</h3>
 <div class="outline-text-3" id="text-1-6">
 <p>
 To superpose signals in Ad Libitum signal sum operator <code>+~</code> is available.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(play! (+~ (*~ (~&lt; 0.5) (osc:sine/// (midi-pitch-&gt;frequency 69)))
+<pre class="src src-scheme"><code>(play! (+~ (*~ (~&lt; 0.5) (osc:sine/// (midi-pitch-&gt;frequency 69)))
            (*~ (~&lt; 0.5) (osc:sine/// (midi-pitch-&gt;frequency 72)))))
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -685,14 +658,14 @@ For that we need to define <code>peak-amplitude</code> signal.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">peak-amplitude</span> signal)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">peak-amplitude</span> signal)
   (<span style="font-weight: bold;">let</span> ([peaks (make-vector *channels* 0.0)])
     (~&lt;
      (<span style="font-weight: bold;">let*</span> ([sample (&lt;~ signal)]
             [peak (max sample (vector-ref peaks channel))])
        (vector-set! peaks channel peak)
        peak))))
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -703,11 +676,11 @@ but plays only first one.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">solo</span> audio . muted)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">solo</span> audio . muted)
   (~&lt;
    (<span style="font-weight: bold;">for-each</span> (cut &lt;&gt; time channel) muted)
    (&lt;~ audio)))
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -715,13 +688,13 @@ Uncorrelated signals.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-1</span> (*~ (~&lt; 0.5) (osc:sine/// (midi-pitch-&gt;frequency 69))))
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-1</span> (*~ (~&lt; 0.5) (osc:sine/// (midi-pitch-&gt;frequency 69))))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-2</span> (*~ (~&lt; 0.5) (osc:sine/// (midi-pitch-&gt;frequency 72))))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">superposed-signal</span> (+~ signal-1 signal-2))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">signal-1 and signal-2 peaks are obviously 0.5</span>
-(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">measure-peak</span> (peak-amplitude superposed-signal))
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">signal-1 and signal-2 peaks are obviously 0.5
+</span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">measure-peak</span> (peak-amplitude superposed-signal))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">measure-rms-signal-1-2</span> (rms-amplitude 0.1 signal-1))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">measure-rms</span> (rms-amplitude 0.1 superposed-signal))
@@ -729,10 +702,10 @@ Uncorrelated signals.
 (play! (solo superposed-signal measure-peak measure-rms measure-rms-signal-1-2))
 (h!)
 
-(measure-peak 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 0.9999931184993082</span>
-(measure-rms 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 0.5038381755150125</span>
-(measure-rms-signal-1-2 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 0.3535533905956031</span>
-</pre>
+(measure-peak 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 0.9999931184993082
+</span>(measure-rms 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 0.5038381755150125
+</span>(measure-rms-signal-1-2 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 0.3535533905956031</span>
+</code></pre>
 </div>
 
 <p>
@@ -740,13 +713,13 @@ Correlated signals.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-1</span> (*~ (~&lt; 0.5) (osc:sine/// 440.0)))
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-1</span> (*~ (~&lt; 0.5) (osc:sine/// 440.0)))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-2</span> (*~ (~&lt; 0.5) (osc:sine/// 440.0)))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">superposed-signal</span> (+~ signal-1 signal-2))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">signal-1 and signal-2 peaks are obviously 0.5</span>
-(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">measure-peak</span> (peak-amplitude superposed-signal))
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">signal-1 and signal-2 peaks are obviously 0.5
+</span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">measure-peak</span> (peak-amplitude superposed-signal))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">measure-rms-signal-1-2</span> (rms-amplitude 0.1 signal-1))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">measure-rms</span> (rms-amplitude 0.1 superposed-signal))
@@ -754,10 +727,10 @@ Correlated signals.
 (play! (solo superposed-signal measure-peak measure-rms measure-rms-signal-1-2))
 (h!)
 
-(measure-peak 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 1.0</span>
-(measure-rms 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 0.7071067811829478</span>
-(measure-rms-signal-1-2 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 0.3535533905914739</span>
-</pre>
+(measure-peak 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 1.0
+</span>(measure-rms 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 0.7071067811829478
+</span>(measure-rms-signal-1-2 0.0 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; 0.3535533905914739</span>
+</code></pre>
 </div>
 
 <p>
@@ -767,7 +740,7 @@ signal and provide some accessor to measurement result.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">peak-amplitude</span> signal)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">peak-amplitude</span> signal)
   (<span style="font-weight: bold;">let</span> ([peaks (make-vector *channels* 0.0)])
     (values
      (~&lt;
@@ -804,11 +777,11 @@ signal and provide some accessor to measurement result.
             (vector-for-each (<span style="font-weight: bold;">&#955;</span> (y) (set! x (+ x (* y y)))) window)
             (sqrt (/ x (vector-length window)))) )
         (windows))))))
-</pre>
+</code></pre>
 </div>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-1</span> (*~ (~&lt; 0.5) (osc:sine/// (midi-pitch-&gt;frequency 69))))
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-1</span> (*~ (~&lt; 0.5) (osc:sine/// (midi-pitch-&gt;frequency 69))))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-2</span> (*~ (~&lt; 0.5) (osc:sine/// (midi-pitch-&gt;frequency 72))))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">superposed-signal</span> (+~ signal-1 signal-2))
@@ -821,42 +794,39 @@ signal and provide some accessor to measurement result.
 
 (measure-peak)
 (measure-rms)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-org177431a" class="outline-3">
-<h3 id="org177431a"><span class="section-number-3">1.7</span> Periodic Signals</h3>
+<div id="outline-container-org445e11e" class="outline-3">
+<h3 id="org445e11e"><span class="section-number-3">1.7.</span> Periodic Signals</h3>
 <div class="outline-text-3" id="text-1-7">
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s1</span> (*~ (~&lt; 0.5) (osc:sine/// 220.0 0.0)))
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s1</span> (*~ (~&lt; 0.5) (osc:sine/// 220.0 0.0)))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s2</span> (*~ (~&lt; 0.3) (osc:sine/// 440.0 0.1)))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s3</span> (*~ (~&lt; 0.2) (osc:sine/// 660.0 0.2)))
 
 (play! (+~ s1 s2 s3))
 
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-org7b3ebf7" class="outline-3">
-<h3 id="org7b3ebf7"><span class="section-number-3">1.8</span> About the Software Examples</h3>
+<div id="outline-container-org3b1cc87" class="outline-3">
+<h3 id="org3b1cc87"><span class="section-number-3">1.8.</span> About the Software Examples</h3>
 <div class="outline-text-3" id="text-1-8">
 <p>
-Oh, well&#x2026; You are already running Ad Libitum at this point.
+Oh, well&hellip; You are already running Ad Libitum at this point.
 </p>
 </div>
 </div>
-
-<div id="outline-container-orgf7b8c12" class="outline-3">
-<h3 id="orgf7b8c12"><span class="section-number-3">1.9</span> Examples</h3>
+<div id="outline-container-org73d3250" class="outline-3">
+<h3 id="org73d3250"><span class="section-number-3">1.9.</span> Examples</h3>
 <div class="outline-text-3" id="text-1-9">
 </div>
-<div id="outline-container-org794f834" class="outline-4">
-<h4 id="org794f834"><span class="section-number-4">1.9.1</span> Constant amplitude scaler</h4>
+<div id="outline-container-org71f9b20" class="outline-4">
+<h4 id="org71f9b20"><span class="section-number-4">1.9.1.</span> Constant amplitude scaler</h4>
 <div class="outline-text-4" id="text-1-9-1">
 <p>
 Note how Pd boxes corresponds to Ad Libitum expressions in parenthesis, and
@@ -867,15 +837,15 @@ representation.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(play!
+<pre class="src src-scheme"><code>(play!
  (*~
   (~&lt; 0.05)
   (osc:sine/// 440.0)))
 
 (h!)
 
-<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">or</span>
-
+<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">or
+</span>
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid</span> (osc:sine/// 440.0))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">amplitude</span> (~&lt; 0.05))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">scaled-sinusoid</span> (*~ amplitude sinusoid))
@@ -883,16 +853,15 @@ representation.
 (play! scaled-sinusoid)
 
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-orgf0f0e60" class="outline-4">
-<h4 id="orgf0f0e60"><span class="section-number-4">1.9.2</span> Amplitude control in decibels</h4>
+<div id="outline-container-org362e593" class="outline-4">
+<h4 id="org362e593"><span class="section-number-4">1.9.2.</span> Amplitude control in decibels</h4>
 <div class="outline-text-4" id="text-1-9-2">
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">amplitude</span> 0.0)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">amplitude</span> 0.0)
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">amplitude~</span> (live-value 'amplitude))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">set-amplitude!</span> dB)
@@ -900,19 +869,18 @@ representation.
 
 (play! (*~ amplitude~ (osc:sine/// 440.0)))
 
-(set-amplitude! 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">beware of loud sound</span>
-(set-amplitude! -10)
+(set-amplitude! 0) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">beware of loud sound
+</span>(set-amplitude! -10)
 (set-amplitude! -20)
 (set-amplitude! -50)
 
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-org720e655" class="outline-4">
-<h4 id="org720e655"><span class="section-number-4">1.9.3</span> Smoothed envelope control with an envelope generator</h4>
+<div id="outline-container-org82d632b" class="outline-4">
+<h4 id="org82d632b"><span class="section-number-4">1.9.3.</span> Smoothed envelope control with an envelope generator</h4>
 <div class="outline-text-4" id="text-1-9-3">
 <p>
 Note, that in <b>𝔄𝔏</b> instead of messages we just set values or invoke function
@@ -920,7 +888,7 @@ which do that.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">make-line</span>)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">make-line</span>)
   (ctrl:define-control value 0.0)
   (ctrl:define-control &#916;t 0.0)
   (values
@@ -966,32 +934,30 @@ which do that.
 (instant-off)
 
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-orga082915" class="outline-4">
-<h4 id="orga082915"><span class="section-number-4">1.9.4</span> Major triad</h4>
+<div id="outline-container-orged9fd3f" class="outline-4">
+<h4 id="orged9fd3f"><span class="section-number-4">1.9.4.</span> Major triad</h4>
 <div class="outline-text-4" id="text-1-9-4">
 <p>
 <code>mix</code> is normalizing <code>+~</code>
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(play!
+<pre class="src src-scheme"><code>(play!
  (mix (osc:sine/// 440.0)
       (osc:sine/// 550.0)
       (osc:sine/// 660.0)))
 
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-org11e277c" class="outline-4">
-<h4 id="org11e277c"><span class="section-number-4">1.9.5</span> Conversion between frequency and pitch</h4>
+<div id="outline-container-orgcaff956" class="outline-4">
+<h4 id="orgcaff956"><span class="section-number-4">1.9.5.</span> Conversion between frequency and pitch</h4>
 <div class="outline-text-4" id="text-1-9-5">
 <p>
 This is covered well before. Only worth to note once more that in <b>𝔄𝔏</b>
@@ -999,12 +965,11 @@ instead of message passing we just give names, set values and call functions.
 </p>
 </div>
 </div>
-
-<div id="outline-container-org8ec6d2e" class="outline-4">
-<h4 id="org8ec6d2e"><span class="section-number-4">1.9.6</span> More additive synthesis</h4>
+<div id="outline-container-org39a27f5" class="outline-4">
+<h4 id="org39a27f5"><span class="section-number-4">1.9.6.</span> More additive synthesis</h4>
 <div class="outline-text-4" id="text-1-9-6">
 <div class="org-src-container">
-<pre class="src src-scheme">(ctrl:define-control frequency 0.0)
+<pre class="src src-scheme"><code>(ctrl:define-control frequency 0.0)
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">set-pitch!</span> (&#8728; frequency-set! midi-pitch-&gt;frequency))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s1</span> (osc:sine/// frequency~))
@@ -1031,53 +996,52 @@ instead of message passing we just give names, set values and call functions.
 (toggle-overtones!)
 
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
 </div>
-
-<div id="outline-container-orge68457c" class="outline-3">
-<h3 id="orge68457c"><span class="section-number-3">1.10</span> Exercises</h3>
+<div id="outline-container-org305e14a" class="outline-3">
+<h3 id="org305e14a"><span class="section-number-3">1.10.</span> Exercises</h3>
 <div class="outline-text-3" id="text-1-10">
 <div class="org-src-container">
-<pre class="src src-scheme"><span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">1</span>
-
+<pre class="src src-scheme"><code><span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">1
+</span>
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">&#966;</span> 0.0)
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">&#969;</span> (/ &#960; 10.0))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">? phase at sample n = 10</span>
-
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">? phase at sample n = 10
+</span>
 (+ (* &#969; 10) &#966;)
 
-<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">2</span>
-
+<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">2
+</span>
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid-1-period</span> 20)
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid-2-period</span> 30)
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">? period of sum</span>
-
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">? period of sum
+</span>
 (lcm sinusoid-1-period sinusoid-2-period)
 
-<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">3</span>
-
+<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">3
+</span>
 (amp-&gt;dB 1.5)
 (amp-&gt;dB 2)
 (amp-&gt;dB 3)
 (amp-&gt;dB 5)
 
-<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">4</span>
-
+<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">4
+</span>
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-1-rms-amplitude</span> 3)
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">signal-2-rms-amplitude</span> 4)
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">? rms amplitude of signals sum</span>
-
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">? rms amplitude of signals sum
+</span>
 (sqrt (+ (* signal-1-rms-amplitude signal-1-rms-amplitude)
          (* signal-2-rms-amplitude signal-2-rms-amplitude)))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">let's double-check with real signal</span>
-(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s1</span> (*~ (~&lt; (* signal-1-rms-amplitude (sqrt 2)))
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">let's double-check with real signal
+</span>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s1</span> (*~ (~&lt; (* signal-1-rms-amplitude (sqrt 2)))
                (osc:sine/// 440.0)))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s2</span> (*~ (~&lt; (* signal-2-rms-amplitude (sqrt 2)))
@@ -1093,43 +1057,42 @@ instead of message passing we just give names, set values and call functions.
 (play! (*~ ss* silence))
 (h!)
 
-(measure-s1-rms) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; #(2.9999999999627187 2.9999999999627187)</span>
-(measure-s2-rms) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; #(3.998132153590563 3.998896233813645)</span>
-(measure-ss-rms) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; #(5.0258347452181065 5.0260213046152185)</span>
-
-<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">5</span>
-
+(measure-s1-rms) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; #(2.9999999999627187 2.9999999999627187)
+</span>(measure-s2-rms) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; #(3.998132153590563 3.998896233813645)
+</span>(measure-ss-rms) <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">=&gt; #(5.0258347452181065 5.0260213046152185)
+</span>
+<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">5
+</span>
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">amp-factor</span> (/ (dB-&gt;amp 9.0) (dB-&gt;amp 0.0)))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">amp-factor of n equal uncorrelated signals sum is (sqrt n)</span>
-
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">amp-factor of n equal uncorrelated signals sum is (sqrt n)
+</span>
 (* amp-factor amp-factor)
 
-<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">6</span>
-
+<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">6
+</span>
 (/ (* 2&#960; 440.0) 44100.0)
 
-<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">7</span>
-
+<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">7
+</span>
 (- (midi-pitch-&gt;frequency 61)
    (midi-pitch-&gt;frequency 60))
 
-<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">8</span>
-
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">wtf is cents</span>
-
-<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">9</span>
-
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">min (/ (sqrt N))</span>
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">max 1</span>
-</pre>
+<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">8
+</span>
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">wtf is cents
+</span>
+<span style="font-weight: bold; font-style: italic;">;;; </span><span style="font-weight: bold; font-style: italic;">9
+</span>
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">min (/ (sqrt N))
+</span><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">max 1</span>
+</code></pre>
 </div>
 </div>
 </div>
 </div>
-
-<div id="outline-container-orgd28cb34" class="outline-2">
-<h2 id="orgd28cb34"><span class="section-number-2">2</span> Wavetables and samplers</h2>
+<div id="outline-container-orgc1a55c7" class="outline-2">
+<h2 id="orgc1a55c7"><span class="section-number-2">2.</span> Wavetables and samplers</h2>
 <div class="outline-text-2" id="text-2">
 <p>
 In <b>𝔄𝔏</b> we trade sample-number precision in table pickup for uniform use of
@@ -1143,7 +1106,7 @@ signal creators. We will refine it later.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">clamp</span> value start end)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">clamp</span> value start end)
   (<span style="font-weight: bold;">cond</span>
    [(&lt; value start) start]
    [(&gt; value end) end]
@@ -1160,12 +1123,11 @@ signal creators. We will refine it later.
              (expand)
              (clamp)
              (vector-ref table)))))
-</pre>
+</code></pre>
 </div>
 </div>
-
-<div id="outline-container-org78bfb44" class="outline-3">
-<h3 id="org78bfb44"><span class="section-number-3">2.1</span> The Wavetable Oscillator</h3>
+<div id="outline-container-org7d3be95" class="outline-3">
+<h3 id="org7d3be95"><span class="section-number-3">2.1.</span> The Wavetable Oscillator</h3>
 <div class="outline-text-3" id="text-2-1">
 <p>
 Let's make a table and try to play it in different ways. We are going to
@@ -1173,7 +1135,7 @@ precompute sinusoid wave to have sanity check for our <code>wavetable-lookup</co
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">frequency</span> 440.0)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">frequency</span> 440.0)
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid</span> (osc:sine/// frequency))
 
@@ -1188,22 +1150,22 @@ precompute sinusoid wave to have sanity check for our <code>wavetable-lookup</co
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid-wavetable</span>
   (wavetable-lookup sinusoid-table (osc:phasor frequency)))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">should sound the same</span>
-(play! sinusoid)
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">should sound the same
+</span>(play! sinusoid)
 (play! sinusoid-wavetable)
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid-wavetable-fast</span>
   (wavetable-lookup sinusoid-table (osc:phasor (* 2.0 frequency))))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">should sound the same</span>
-(play! (osc:sine/// (* 2.0 frequency)))
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">should sound the same
+</span>(play! (osc:sine/// (* 2.0 frequency)))
 (play! sinusoid-wavetable-fast)
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid-wavetable-slow</span>
   (wavetable-lookup sinusoid-table (osc:phasor (* 0.5 frequency))))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">should sound the same</span>
-(play! (osc:sine/// (* 0.5 frequency)))
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">should sound the same
+</span>(play! (osc:sine/// (* 0.5 frequency)))
 (play! sinusoid-wavetable-slow)
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid-wavetable-tri</span>
@@ -1211,8 +1173,8 @@ precompute sinusoid wave to have sanity check for our <code>wavetable-lookup</co
    sinusoid-table
    (amplitude-&gt;phase (osc:tri/// frequency))))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">now they should sound different</span>
-(play! (osc:tri/// frequency))
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">now they should sound different
+</span>(play! (osc:tri/// frequency))
 (play! sinusoid-wavetable-tri)
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid-wavetable-sine</span>
@@ -1220,12 +1182,12 @@ precompute sinusoid wave to have sanity check for our <code>wavetable-lookup</co
    sinusoid-table
    (amplitude-&gt;phase (osc:sine/// 110.0))))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">should sound different</span>
-(play! (osc:sine/// 110.0))
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">should sound different
+</span>(play! (osc:sine/// 110.0))
 (play! sinusoid-wavetable-sine)
 
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -1233,7 +1195,7 @@ Now let's try cross-fade two wavetables.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">unroll*</span> signal frequency quality-factor)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">unroll*</span> signal frequency quality-factor)
   (<span style="font-weight: bold;">let*</span> ([N (exact (round (* quality-factor (/ *sample-rate* frequency))))]
          [table (make-vector N)])
     (do-ec (: i N)
@@ -1270,7 +1232,7 @@ Now let's try cross-fade two wavetables.
 (toggle!)
 
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -1281,7 +1243,7 @@ interpolating table should help.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">wavetable-lookup-linear</span> table position)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">wavetable-lookup-linear</span> table position)
   (<span style="font-weight: bold;">let*</span> ([N (vector-length table)]
          [n (fixnum-&gt;flonum N)])
     (~&lt; (<span style="font-weight: bold;">let</span> ([p (* n (&lt;~ position))])
@@ -1309,7 +1271,7 @@ interpolating table should help.
 (play! s)
 
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -1321,7 +1283,7 @@ Now, let's write channel-aware <code>unroll</code> and wavetable lookup, which w
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sampler</span> table phase)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sampler</span> table phase)
   (<span style="font-weight: bold;">let*</span> ([N (vector-length (vector-ref table 0))]
          [n (fixnum-&gt;flonum N)])
     (~&lt; (<span style="font-weight: bold;">let</span> ([p (* n (&lt;~ phase))])
@@ -1336,9 +1298,9 @@ Now, let's write channel-aware <code>unroll</code> and wavetable lookup, which w
          [table (make-channel-vector)])
     (do-ec (: channel *channels*)
            (channel-set! table (make-vector n)))
-    <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">channel is in inner loop because many `signal' functions</span>
-    <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">rely on ordered sample-by-sample execution</span>
-    (do-ec (: sample n)
+    <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">channel is in inner loop because many `signal' functions
+</span>    <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">rely on ordered sample-by-sample execution
+</span>    (do-ec (: sample n)
            (: channel *channels*)
            (vector-set!
             (channel-ref table)
@@ -1354,20 +1316,19 @@ Now, let's write channel-aware <code>unroll</code> and wavetable lookup, which w
 (play! s)
 
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-org137cc3d" class="outline-3">
-<h3 id="org137cc3d"><span class="section-number-3">2.2</span> Sampling</h3>
+<div id="outline-container-org9c7e7bd" class="outline-3">
+<h3 id="org9c7e7bd"><span class="section-number-3">2.2.</span> Sampling</h3>
 <div class="outline-text-3" id="text-2-2">
 <p>
 The Transposition Formulas for Looping Wavetables.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">transposition-factor</span> table frequency)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">transposition-factor</span> table frequency)
   (/ (* (vector-length table) frequency) *sample-rate*))
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">transposition-halfsteps</span> table frequency)
@@ -1378,16 +1339,15 @@ The Transposition Formulas for Looping Wavetables.
 
 (<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">transposition-table-length</span> frequency halfsteps)
   (/ (* (expt 2.0 (/ halfsteps 12.0)) *sample-rate*) frequency))
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-org3851d0b" class="outline-3">
-<h3 id="org3851d0b"><span class="section-number-3">2.3</span> Enveloping samplers</h3>
+<div id="outline-container-orgcb0649b" class="outline-3">
+<h3 id="orgcb0649b"><span class="section-number-3">2.3.</span> Enveloping samplers</h3>
 <div class="outline-text-3" id="text-2-3">
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid-table</span> (unroll (osc:sine/// 55.0) 55.0))
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">sinusoid-table</span> (unroll (osc:sine/// 55.0) 55.0))
 
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s</span> (sinusoid-table (amplitude-&gt;phase (osc:sine/// 440.0))))
 
@@ -1395,13 +1355,12 @@ The Transposition Formulas for Looping Wavetables.
 (play! s)
 
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-org7db807a" class="outline-3">
-<h3 id="org7db807a"><span class="section-number-3">2.4</span> Timbre stretching</h3>
+<div id="outline-container-org2ec3b80" class="outline-3">
+<h3 id="org2ec3b80"><span class="section-number-3">2.4.</span> Timbre stretching</h3>
 <div class="outline-text-3" id="text-2-4">
 <p>
 For that exercise we need to extend our <code>sampler</code> to accept arbitrary <code>N</code>
@@ -1420,7 +1379,7 @@ sample implementations without re-implementing unroll.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">clamp</span> value start end)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">clamp</span> value start end)
   (<span style="font-weight: bold;">cond</span>
    [(&lt; value start) start]
    [(&gt; value end) end]
@@ -1445,9 +1404,9 @@ sample implementations without re-implementing unroll.
          [table (make-channel-vector)])
     (do-ec (: channel *channels*)
            (channel-set! table (make-vector n)))
-    <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">channel is in inner loop because many `signal' functions</span>
-    <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">rely on ordered sample-by-sample execution</span>
-    (do-ec (: sample n)
+    <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">channel is in inner loop because many `signal' functions
+</span>    <span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">rely on ordered sample-by-sample execution
+</span>    (do-ec (: sample n)
            (: channel *channels*)
            (vector-set!
             (channel-ref table)
@@ -1490,44 +1449,43 @@ sample implementations without re-implementing unroll.
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s1</span> (sampler sinusoid-table phasor1))
 (<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s2</span> (sampler sinusoid-table phasor2))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">^v^v^</span>
-(play! tuner)
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">^v^v^
+</span>(play! tuner)
 (play! s1)
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">....^v^v^....</span>
-(set-start1! -1.0)
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">....^v^v^....
+</span>(set-start1! -1.0)
 (set-end1! 2.0)
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">^v^v^...</span>
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">...^v^v^</span>
-(set-start1! 0.0)
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">^v^v^...
+</span><span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">...^v^v^
+</span>(set-start1! 0.0)
 (set-end1! 1.5)
 (set-start2! -0.5)
 (set-end2! 1.0)
 (set-frequency! 220.0)
 (play! (mix s1 s2))
 
-<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">^v^</span>
-(play! s1)
+<span style="font-weight: bold; font-style: italic;">;; </span><span style="font-weight: bold; font-style: italic;">^v^
+</span>(play! s1)
 (set-start1! 0.3)
 (set-end1! 0.6)
 (set-frequency! 440.0)
 
 (h!)
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-
-<div id="outline-container-org8560452" class="outline-3">
-<h3 id="org8560452"><span class="section-number-3">2.5</span> Interpolation</h3>
+<div id="outline-container-org23206b8" class="outline-3">
+<h3 id="org23206b8"><span class="section-number-3">2.5.</span> Interpolation</h3>
 <div class="outline-text-3" id="text-2-5">
 <p>
 We've already done sampler with linear interpolation, let's do cubic one.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sampler</span> table phase)
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> (<span style="font-weight: bold;">sampler</span> table phase)
   (<span style="font-weight: bold;">let*</span> ([N (vector-length (vector-ref table 0))]
          [N-1 (- N 1)]
          [n (fixnum-&gt;flonum N)]
@@ -1561,7 +1519,7 @@ We've already done sampler with linear interpolation, let's do cubic one.
 (play! tuner)
 (play! s)
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -1574,12 +1532,12 @@ At that moment let's try to just mitigate that issue by using LPF.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-scheme">(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s</span> (filter:biquad-lpf (~&lt; 1.0) (~&lt; 4400.0) (sampler sinusoid-table (osc:phasor 440.0))))
+<pre class="src src-scheme"><code>(<span style="font-weight: bold;">define</span> <span style="font-weight: bold;">s</span> (filter:biquad-lpf (~&lt; 1.0) (~&lt; 4400.0) (sampler sinusoid-table (osc:phasor 440.0))))
 
 (play! tuner)
 (play! s)
 (h!)
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -1587,22 +1545,20 @@ Yep, it works. But still not sure how eliminate it on unroll/sampler level.
 </p>
 </div>
 </div>
-
-<div id="outline-container-org5c0a771" class="outline-3">
-<h3 id="org5c0a771"><span class="section-number-3">2.6</span> Examples</h3>
+<div id="outline-container-org9b6b27f" class="outline-3">
+<h3 id="org9b6b27f"><span class="section-number-3">2.6.</span> Examples</h3>
 <div class="outline-text-3" id="text-2-6">
 </div>
-<div id="outline-container-org318e961" class="outline-4">
-<h4 id="org318e961"><span class="section-number-4">2.6.1</span> Wavetable oscillator</h4>
+<div id="outline-container-orgc2d3e0f" class="outline-4">
+<h4 id="orgc2d3e0f"><span class="section-number-4">2.6.1.</span> Wavetable oscillator</h4>
 <div class="outline-text-4" id="text-2-6-1">
 <p>
-We already explored that topic in <a href="#org7db807a">2.4</a>.
+We already explored that topic in <a href="#org2ec3b80">2.4</a>.
 </p>
 </div>
 </div>
-
-<div id="outline-container-orgc589e92" class="outline-4">
-<h4 id="orgc589e92"><span class="section-number-4">2.6.2</span> Wavetable lookup in general</h4>
+<div id="outline-container-orgeea44dd" class="outline-4">
+<h4 id="orgeea44dd"><span class="section-number-4">2.6.2.</span> Wavetable lookup in general</h4>
 <div class="outline-text-4" id="text-2-6-2">
 <p>
 <code>tabread</code> in <b>𝔄𝔏</b> is performed by the same <code>sampler</code> to which you pass
@@ -1612,18 +1568,16 @@ audio-signal.
 </p>
 </div>
 </div>
-
-<div id="outline-container-orgb12b1a7" class="outline-4">
-<h4 id="orgb12b1a7"><span class="section-number-4">2.6.3</span> Using wavetable as a sampler</h4>
+<div id="outline-container-org3420f19" class="outline-4">
+<h4 id="org3420f19"><span class="section-number-4">2.6.3.</span> Using wavetable as a sampler</h4>
 <div class="outline-text-4" id="text-2-6-3">
 <p>
 Ditto sans mouse-control.
 </p>
 </div>
 </div>
-
-<div id="outline-container-org0b462c2" class="outline-4">
-<h4 id="org0b462c2"><span class="section-number-4">2.6.4</span> Looping sampler</h4>
+<div id="outline-container-orgb45f4df" class="outline-4">
+<h4 id="orgb45f4df"><span class="section-number-4">2.6.4.</span> Looping sampler</h4>
 <div class="outline-text-4" id="text-2-6-4">
 <p>
 Overly boring stuff partially already covered earlier and I have no idea how
@@ -1631,9 +1585,8 @@ to make it fun atm. Perhaps will return later.
 </p>
 </div>
 </div>
-
-<div id="outline-container-org2b1602e" class="outline-4">
-<h4 id="org2b1602e"><span class="section-number-4">2.6.5</span> Overlapping sample looper</h4>
+<div id="outline-container-org3888f3c" class="outline-4">
+<h4 id="org3888f3c"><span class="section-number-4">2.6.5.</span> Overlapping sample looper</h4>
 <div class="outline-text-4" id="text-2-6-5">
 <p>
 Ditto.
@@ -1641,26 +1594,37 @@ Ditto.
 </div>
 </div>
 </div>
-
-<div id="outline-container-orga97eaa3" class="outline-3">
-<h3 id="orga97eaa3"><span class="section-number-3">2.7</span> Exercises</h3>
+<div id="outline-container-org92b9d0f" class="outline-3">
+<h3 id="org92b9d0f"><span class="section-number-3">2.7.</span> Exercises</h3>
+<div class="outline-text-3" id="text-2-7">
+<p>
+Not written yet.
+</p>
 </div>
 </div>
-
-<div id="outline-container-org3c1e251" class="outline-2">
-<h2 id="org3c1e251"><span class="section-number-2">3</span> Audio and control computations</h2>
+</div>
+<div id="outline-container-org28b48b6" class="outline-2">
+<h2 id="org28b48b6"><span class="section-number-2">3.</span> Audio and control computations</h2>
 <div class="outline-text-2" id="text-3">
 </div>
-<div id="outline-container-org84a0bb0" class="outline-3">
-<h3 id="org84a0bb0"><span class="section-number-3">3.1</span> The sampling theorem</h3>
+<div id="outline-container-orge53a113" class="outline-3">
+<h3 id="orge53a113"><span class="section-number-3">3.1.</span> The sampling theorem</h3>
+<div class="outline-text-3" id="text-3-1">
+<p>
+Not written yet.
+</p>
 </div>
-
-<div id="outline-container-orgd0316a1" class="outline-3">
-<h3 id="orgd0316a1"><span class="section-number-3">3.2</span> Control</h3>
 </div>
-
-<div id="outline-container-orgc389059" class="outline-3">
-<h3 id="orgc389059"><span class="section-number-3">3.3</span> Control streams</h3>
+<div id="outline-container-org5c32c8d" class="outline-3">
+<h3 id="org5c32c8d"><span class="section-number-3">3.2.</span> Control</h3>
+<div class="outline-text-3" id="text-3-2">
+<p>
+Not written yet.
+</p>
+</div>
+</div>
+<div id="outline-container-org9d21779" class="outline-3">
+<h3 id="org9d21779"><span class="section-number-3">3.3.</span> Control streams</h3>
 <div class="outline-text-3" id="text-3-3">
 <p>
 Control streams in <b>𝔄𝔏</b> are represented by a pair of audiosignal with a value
@@ -1674,7 +1638,7 @@ bare closure works quite well.
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Ruslan Prakapchuk</p>
-<p class="date">Created: 2021-09-20 Mon 09:10</p>
+<p class="date">Created: 2026-12-08 Tue 13:33</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

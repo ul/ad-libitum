@@ -44,14 +44,14 @@
   ;; <scheduler>
   ;; <scheduler-record>
   (define-record-type scheduler
-    (fields now (mutable queue) resolution (mutable thread) mutex))
+    (fields now (mutable queue) resolution (mutable token) mutex))
   
   (define (simple-scheduler now)
     (make-scheduler
      now           ; now
      heap/empty    ; queue
      250           ; resolution
-     #f            ; thread
+     #f            ; token
      (make-mutex)  ; mutex
      ))
   ;; </scheduler-record>
@@ -62,22 +62,39 @@
   ;; </event-record>
 
   ;; <scheduler-process-events>
-  (define (process-events scheduler time)
+  ;; <report-error>
+  (define (report-error where condition)
+    (guard (_ [else #f])
+      (printf "Ad Libitum ~a error: " where)
+      (display-condition condition)
+      (newline)
+      (flush-output-port)))
+  ;; </report-error>
+
+  
+  (define (pop-expired-event! scheduler time)
     (with-mutex
      (scheduler-mutex scheduler)
-     (let next-event ()
-       (let ([event (heap/find-min (scheduler-queue scheduler))])
-         (when (and event (<= (event-time event) time))
-           (scheduler-queue-set!
-            scheduler
-            (heap/delete-min event-time (scheduler-queue scheduler)))
-           (guard (_ [else #f])
-             (let ([f (event-f event)])
-               (apply (if (symbol? f)
-                          (top-level-value f)
-                          f)
-                      (event-args event))))
-           (next-event))))))
+     (let ([event (heap/find-min (scheduler-queue scheduler))])
+       (and event
+            (<= (event-time event) time)
+            (begin
+              (scheduler-queue-set!
+               scheduler
+               (heap/delete-min event-time (scheduler-queue scheduler)))
+              event)))))
+  
+  (define (process-events scheduler time)
+    (let next-event ()
+      (let ([event (pop-expired-event! scheduler time)])
+        (when event
+          (guard (e [else (report-error "scheduler" e)])
+            (let ([f (event-f event)])
+              (apply (if (symbol? f)
+                         (top-level-value f)
+                         f)
+                     (event-args event))))
+          (next-event)))))
   ;; </scheduler-process-events>
 
   ;; <scheduler-interface>
@@ -99,22 +116,23 @@
   ;; <scheduler-interface>
   ;; <start-scheduler>
   (define (start-scheduler scheduler)
-    (fork-thread
-     (lambda ()
-       (scheduler-thread-set! scheduler (get-thread-id))
-       (let* ([resolution (scheduler-resolution scheduler)]
-              [expired-horizon (/ 0.5 resolution)]
-              [microseconds-to-sleep (exact (floor (/ 1e6 resolution)))])
-         (let loop ()
-           (when (scheduler-thread scheduler)
-             (process-events scheduler (+ (now scheduler) expired-horizon))
-             (usleep 0 microseconds-to-sleep)
-             (loop)))))))
+    (let ([token (list 'running)])
+      (scheduler-token-set! scheduler token)
+      (fork-thread
+       (lambda ()
+         (let* ([resolution (scheduler-resolution scheduler)]
+                [expired-horizon (/ 0.5 resolution)]
+                [microseconds-to-sleep (exact (floor (/ 1e6 resolution)))])
+           (let loop ()
+             (when (eq? token (scheduler-token scheduler))
+               (process-events scheduler (+ (now scheduler) expired-horizon))
+               (usleep 0 microseconds-to-sleep)
+               (loop))))))))
   ;; </start-scheduler>
 
   ;; <stop-scheduler>
   (define (stop-scheduler scheduler)
-    (scheduler-thread-set! scheduler #f))
+    (scheduler-token-set! scheduler #f))
   ;; </stop-scheduler>
 
   ;; </scheduler-interface>
@@ -125,7 +143,7 @@
   (define (init now) (set! *scheduler* (simple-scheduler now)))
   (define (start) (start-scheduler *scheduler*))
   (define (stop) (stop-scheduler *scheduler*))
-  (define (*schedule* t f . args) (schedule *scheduler* (make-event t f args)))
+  (define (*schedule* t f . args) (apply schedule *scheduler* t f args))
   (define (*now*) (now *scheduler*))
 
   )

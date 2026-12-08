@@ -30,16 +30,19 @@
   (define~ (static-phasor frequency phase0)
     (-> time (* frequency) (+ phase0) (mod 1.0)))
   
+  (define (->signal x)
+    (if (number? x)
+        (constant (inexact x))
+        x))
+  
   (define phasor
     (case-lambda
       [(frequency phase0)
-       (if (number? frequency)
-           (static-phasor frequency phase0)
-           (dynamic-phasor frequency phase0))]
+       (if (and (number? frequency) (number? phase0))
+           (static-phasor (inexact frequency) (inexact phase0))
+           (dynamic-phasor (->signal frequency) (->signal phase0)))]
       [(frequency)
-       (if (number? frequency)
-           (static-phasor frequency 0.0)
-           (dynamic-phasor frequency ∅))]))
+       (phasor frequency 0.0)]))
   
   (alias /// phasor)
   ;; </phasor>
@@ -108,7 +111,7 @@
       [(pulse-width frequency phase0)
        (pulse pulse-width (phasor frequency phase0))]
       [(pulse-width frequency)
-       (pulse pulse-width (phasor frequency ∅))]))
+       (pulse pulse-width (phasor frequency))]))
   (define tri/// (∘ tri phasor))
   (define saw/// (∘ saw phasor))
   (define sampler///

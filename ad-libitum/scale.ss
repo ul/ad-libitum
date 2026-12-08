@@ -9,7 +9,9 @@
           perfect-octave-interval
           minor-second-interval
           minor-third-interval
-          minor-second-interval
+          minor-sixth-interval
+          minor-seventh-interval
+          tritone-interval
           triton-interval
           chromatic-scale
           pentatonic-scale
@@ -33,8 +35,10 @@
   (define minor-second-interval (expt chromatic-scale-half-step 1))
   (define minor-third-interval (expt chromatic-scale-half-step 3))
   (define minor-sixth-interval (expt chromatic-scale-half-step 8))
-  (define minor-seventh-interval (expt chromatic-scale-half-step 11))
-  (define triton-interval (expt chromatic-scale-half-step 11))
+  (define minor-seventh-interval (expt chromatic-scale-half-step 10))
+  (define tritone-interval (expt chromatic-scale-half-step 6))
+  ;; old misspelled name
+  (alias triton-interval tritone-interval)
   ;; </intervals>
 
   ;; <scales>

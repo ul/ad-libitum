@@ -29,25 +29,46 @@
       [(= type pm:*midi-cc*) (*on-cc* timestamp data1 data2 channel)]
       [else (printf "Unsupported event type: ~s\r\n" type)]))
   
+  ;; <report-error>
+  (define (report-error where condition)
+    (guard (_ [else #f])
+      (printf "Ad Libitum ~a error: " where)
+      (display-condition condition)
+      (newline)
+      (flush-output-port)))
+  ;; </report-error>
+
+  
   (define (make-safe-process-event timestamp)
     (lambda args
-      (guard (_ [else #f]) (apply process-event timestamp args))))
+      (guard (e [else (report-error "MIDI handler" e)])
+        (apply process-event timestamp args))))
   
+  ;; polling reschedules itself first, so failed poll doesn't stop it;
+  ;; it finishes once `stop' has dropped stream and scheduler
   (define (process-events)
-    (let ([timestamp (scheduler:now *scheduler*)])
-      (when (pm:poll *stream*)
-        (pm:read *stream* (make-safe-process-event timestamp)))
-      (scheduler:schedule *scheduler*
-                          (+ timestamp *polling-cycle*)
-                          process-events)))
+    (let ([scheduler *scheduler*]
+          [stream *stream*])
+      (when (and scheduler stream)
+        (let ([timestamp (scheduler:now scheduler)])
+          (scheduler:schedule scheduler
+                              (+ timestamp *polling-cycle*)
+                              process-events)
+          (when (pm:poll stream)
+            (pm:read stream (make-safe-process-event timestamp)))))))
   
-  (define (start now)
-    (unless *stream*
-      (pm:init)
-      (set! *stream* (pm:open-input 0))
-      (set! *scheduler* (scheduler:simple-scheduler now))
-      (scheduler:start-scheduler *scheduler*)
-      (process-events)))
+  ;; MIDI is polled by its own scheduler thread, so slow user callbacks in the
+  ;; main scheduler don't delay controller input
+  (define start
+    (case-lambda
+      [(now) (start now 0)]
+      [(now device-id)
+       (unless *stream*
+         (pm:init)
+         (set! *stream* (pm:open-input device-id))
+         (set! *scheduler* (scheduler:simple-scheduler now))
+         (scheduler:start-scheduler *scheduler*)
+         (process-events))]))
   
   (define (stop)
     (when *stream*

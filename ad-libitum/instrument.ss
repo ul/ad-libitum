@@ -1,5 +1,5 @@
 (library (ad-libitum instrument (1))
-  (export make-polyphony)
+  (export make-polyphony make-static-polyphony)
   (import (chezscheme)
           (only (srfi s1 lists) first second)
           (srfi s42 eager-comprehensions)
@@ -26,7 +26,7 @@
       (let ([signal (apply mix (map first voices))]
             [play-note
              (λ args
-               (apply (second (vector-ref voices cursor)) args)
+               (apply (second (list-ref voices cursor)) args)
                (set! cursor (mod (+ cursor 1) n)))])
         (values signal play-note))))
   ;; </polyphony>

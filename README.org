@@ -16,15 +16,23 @@
 
 ** Chez Scheme
 
-First, you need Chez Scheme itself. Ad Libitum requires threaded version and
-you probably don't want to install x11 dependency, that's why better to do it
-from source, not brew. Also we are using Racket's fork to be able to build on M1
-while https://github.com/cisco/ChezScheme/issues/544 is in progress.
+First, you need Chez Scheme itself. Ad Libitum requires threaded version (the
+default). Chez Scheme 10 and later supports Apple Silicon out of the box, so
+Racket's fork is not required anymore. Ad Libitum is tested with Chez Scheme
+10.4 and 9.5.5.5 (Racket's fork).
+
+Any threaded Chez Scheme package works, e.g. Nix:
+
+#+BEGIN_SRC shell
+nix-shell -p chez libsoundio portmidi
+#+END_SRC
+
+Or build it from source if you don't want to install x11 dependency:
 
 *** Clone Chez Scheme repository
 
 #+BEGIN_SRC shell
-git clone https://github.com/racket/ChezScheme.git
+git clone https://github.com/cisco/ChezScheme.git
 cd ChezScheme
 #+END_SRC
 
@@ -36,12 +44,6 @@ make
 sudo make install
 #+END_SRC
 
-The first command may suggest you to build boot image first, e.g. on M1:
-#+begin_src shell
-./configure --pb
-make tarm64osx.bootquick
-#+end_src
-
 *** Test it's working
 
     Run =scheme= from terminal and try to evaluate simple expression:
@@ -49,8 +51,8 @@ make tarm64osx.bootquick
 #+BEGIN_SRC shell
 ~/ChezScheme> scheme
 
-Chez Scheme Version 9.5.5.5
-Copyright 1984-2020 Cisco Systems, Inc.
+Chez Scheme Version 10.4.1
+Copyright 1984-2026 Cisco Systems, Inc.
 
 > (+ 1 2 3)
 6
@@ -78,45 +80,75 @@ brew install portmidi
 
 *** Install
 
-   You need to clone repository and build several helping libraries. You may
-   need to set ~SCHEMEH~ environment variable to your platform-specific
-   location (default value is ~/usr/local/lib/csv9.5.5.5/tarm64osx/~).
+   You need to clone repository and build several helping libraries. Location
+   of Chez Scheme headers (~SCHEMEH~) is detected from =scheme= found in your
+   ~PATH~, override it if detection fails, e.g. ~make libs
+   SCHEMEH=/usr/local/lib/csv9.5.5.5/tarm64osx~. With Homebrew on Apple Silicon
+   also pass its paths: ~make libs CFLAGS=-I/opt/homebrew/include
+   LDFLAGS=-L/opt/homebrew/lib~.
 
 #+BEGIN_SRC shell
 git clone https://github.com/ul/ad-libitum.git
 cd ad-libitum
-git submodule update --init --recursive --remote
+git submodule update --init --recursive
 make libs
 #+END_SRC
 
+   =chez-soundio= and =chez-portmidi= load =libsoundio.dylib= and
+   =libportmidi.dylib= by name. If they are not found (Homebrew on Apple
+   Silicon, Nix), point the dynamic loader to them, e.g. ~export
+   DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib~.
+
 *** Test
 
-    Fire up =scheme ad-libitum.ss= and play 440Hz tuner (beware of loud sound!
-    reduce speakers/headphones volume before running). Congratulations, you
-    livecoded your first Ad Libitum piece!
+    Run test suite (it doesn't need audio device):
+
+#+BEGIN_SRC shell
+make test
+#+END_SRC
+
+    Then fire up =scheme ad-libitum.ss= and play 440Hz tuner (beware of loud
+    sound! reduce speakers/headphones volume before running). Congratulations,
+    you livecoded your first Ad Libitum piece!
 
 #+BEGIN_SRC scheme
 ~/ad-libitum> scheme ad-libitum.ss
 
-Chez Scheme Version 9.5.1
-Copyright 1984-2017 Cisco Systems, Inc.
+Chez Scheme Version 10.4.1
+Copyright 1984-2026 Cisco Systems, Inc.
 
 > (play! tuner)
->
+> (hush!)
 #+END_SRC
 
 *** Play
 
-    Run & =geiser-connect=
+    Run sandbox, start [[Remote REPL]] server and =geiser-connect= to
+    =localhost:37146=:
 
 #+BEGIN_SRC shell
-scheme --optimize-level 2 violet.ss
+scheme violet.ss
 #+END_SRC
+
+#+BEGIN_SRC scheme
+> (repl:start-repl-server)
+#+END_SRC
+
 * Contribution
 
 Contribution is more than welcome and highly appreciated! Any small or non-code
-fix is valuable as well, including spelling and grammar and setting proper
-licensing.
+fix is valuable as well, including spelling and grammar.
+
+Ad Libitum is a literate program: =README.org= and =TTEM.org= are the source of
+truth, and =*.ss= files are tangled from them. Edit Org files, then run ~make
+tangle~ (requires =./tangle=, built with ~make tangler~ from =tangle.nim=, which
+needs [[https://nim-lang.org][Nim]], and GNU parallel) and ~make test~. ~make
+export~ regenerates HTML (requires Emacs with =htmlize= and =org-html-themes=
+submodule).
+
+* License
+
+Ad Libitum is released under the [[file:LICENSE][MIT License]].
 
 * Kernel
 
@@ -132,8 +164,35 @@ licensing.
    not restart entire sound subsystem for fixing our =write-callback=. That's
    why calling =*dsp*= is wrapped into =guard=.
 
+   Swallowing errors silently would make a broken signal indistinguishable from
+   a quiet one, so the guard reports the condition. A broken signal fails on
+   every sample, and printing tens of thousands of messages per second from the
+   audio thread would cause underruns, therefore reports are limited to one per
+   second of audio time. The signal keeps being called, so fixing a
+   =live-signal= in place brings the sound back without =play!=.
+
+   The same small reporting helper is shared by every thread which runs user
+   code (audio, scheduler, MIDI):
+
+#+NAME: report-error
+#+BEGIN_SRC scheme
+  ;; <report-error>
+  (define (report-error where condition)
+    (guard (_ [else #f])
+      (printf "Ad Libitum ~a error: " where)
+      (display-condition condition)
+      (newline)
+      (flush-output-port)))
+  ;; </report-error>
+#+END_SRC
+
    To keep our scheduler clock in sync with audio we store audio time and return
    it from =now= function which is passed to scheduler later.
+
+   Opening the default output stream requires working audio device. To be able
+   to load Ad Libitum without one (e.g. to run tests) set environment variable
+   =AD_LIBITUM_NO_AUDIO=. In that mode stream is not opened, sample rate and
+   channel count get sensible defaults, and =start=/=stop= do nothing.
 
 #+NAME: sound
 #+BEGIN_SRC scheme
@@ -146,17 +205,31 @@ licensing.
   (define (set-dsp! f) (set! *dsp* f))
   (define (hush!) (set-dsp! silence))
 
+  <<report-error>>
+
+  (define *last-dsp-error-time* -inf.0)
+
   (define (write-callback time channel)
     (set! *time* time)
-    (guard (_ [else 0.0])
+    (guard (e [else
+               (when (> time (+ *last-dsp-error-time* 1.0))
+                 (set! *last-dsp-error-time* time)
+                 (report-error "DSP" e))
+               0.0])
       (*dsp* time channel)))
 
-  (define *sound-out* (soundio:open-default-out-stream write-callback))
-  (define *sample-rate* (soundio:sample-rate *sound-out*))
-  (define *channels* (soundio:channel-count *sound-out*))
+  (define *no-audio?* (and (getenv "AD_LIBITUM_NO_AUDIO") #t))
 
-  (define (start) (soundio:start-out-stream *sound-out*))
-  (define (stop) (soundio:stop-out-stream *sound-out*))
+  (define *sound-out*
+    (and (not *no-audio?*)
+         (soundio:open-default-out-stream write-callback)))
+  (define *sample-rate*
+    (if *sound-out* (soundio:sample-rate *sound-out*) 44100))
+  (define *channels*
+    (if *sound-out* (soundio:channel-count *sound-out*) 2))
+
+  (define (start) (when *sound-out* (soundio:start-out-stream *sound-out*)))
+  (define (stop) (when *sound-out* (soundio:stop-out-stream *sound-out*)))
   ;; </sound>
 #+END_SRC
 
@@ -202,10 +275,11 @@ licensing.
   store callbacks. Because queuing could happen from different threads at the
   same time, as well as dequeuing inside scheduler could happen together with
   queuing from another thread, we need to protect it with =mutex=. We also need
-  =thread= id or flag or whatever used to control thread exit, because Scheme
-  doesn't expose =pthread_kill=. And the last one which comes to the mind at the
-  moment is =resolution= as a number of times per second scheduler checks the
-  =queue= for expired events.
+  a =token= to control thread exit, because Scheme doesn't expose
+  =pthread_kill=. Every start creates a fresh token and the thread keeps running
+  only while scheduler holds exactly its token. And the last one which comes to
+  the mind at the moment is =resolution= as a number of times per second
+  scheduler checks the =queue= for expired events.
 
   Together with record definition we provide =simple-scheduler= which creates
   schedule with reasonable default parameters. The only thing it accepts is
@@ -216,14 +290,14 @@ licensing.
 #+BEGIN_SRC scheme
   ;; <scheduler-record>
   (define-record-type scheduler
-    (fields now (mutable queue) resolution (mutable thread) mutex))
+    (fields now (mutable queue) resolution (mutable token) mutex))
 
   (define (simple-scheduler now)
     (make-scheduler
      now           ; now
      heap/empty    ; queue
      250           ; resolution
-     #f            ; thread
+     #f            ; token
      (make-mutex)  ; mutex
      ))
   ;; </scheduler-record>
@@ -280,38 +354,52 @@ licensing.
   referring top level function.
 
   Of course, live events are error prone, but we don't want flawed event to blow
-  entire thread. Thus =f= execution is secured with =guard=.
+  entire thread. Thus =f= execution is secured with =guard=, and the error is
+  reported, otherwise broken temporal recursion would just stop silently.
+
+  Mutex protects only the queue. Event is popped under the mutex and executed
+  after it's released, so slow callback doesn't block other threads which want
+  to schedule something.
 
 #+NAME: scheduler-process-events
 #+BEGIN_SRC scheme
   ;; <scheduler-process-events>
-  (define (process-events scheduler time)
+  <<report-error>>
+
+  (define (pop-expired-event! scheduler time)
     (with-mutex
      (scheduler-mutex scheduler)
-     (let next-event ()
-       (let ([event (heap/find-min (scheduler-queue scheduler))])
-         (when (and event (<= (event-time event) time))
-           (scheduler-queue-set!
-            scheduler
-            (heap/delete-min event-time (scheduler-queue scheduler)))
-           (guard (_ [else #f])
-             (let ([f (event-f event)])
-               (apply (if (symbol? f)
-                          (top-level-value f)
-                          f)
-                      (event-args event))))
-           (next-event))))))
+     (let ([event (heap/find-min (scheduler-queue scheduler))])
+       (and event
+            (<= (event-time event) time)
+            (begin
+              (scheduler-queue-set!
+               scheduler
+               (heap/delete-min event-time (scheduler-queue scheduler)))
+              event)))))
+
+  (define (process-events scheduler time)
+    (let next-event ()
+      (let ([event (pop-expired-event! scheduler time)])
+        (when event
+          (guard (e [else (report-error "scheduler" e)])
+            (let ([f (event-f event)])
+              (apply (if (symbol? f)
+                         (top-level-value f)
+                         f)
+                     (event-args event))))
+          (next-event)))))
   ;; </scheduler-process-events>
 #+END_SRC
 
-  Now it's a time for start/stop thread. Stopping thread would be just setting a
-  flag which I used to call "poison pill".
+  Now it's a time for start/stop thread. Stopping thread would be just
+  dropping the token which I used to call "poison pill".
 
 #+NAME: stop-scheduler
 #+BEGIN_SRC scheme
   ;; <stop-scheduler>
   (define (stop-scheduler scheduler)
-    (scheduler-thread-set! scheduler #f))
+    (scheduler-token-set! scheduler #f))
   ;; </stop-scheduler>
 #+END_SRC
 
@@ -322,21 +410,26 @@ licensing.
   moves fast inside filling audio buffer process then waits to buffer to be
   available again).
 
+  Token is created and stored before forking. Thus =stop-scheduler= called right
+  after =start-scheduler= is never lost, and starting already running scheduler
+  replaces the old thread instead of running two loops side by side.
+
 #+NAME: start-scheduler
 #+BEGIN_SRC scheme
   ;; <start-scheduler>
   (define (start-scheduler scheduler)
-    (fork-thread
-     (lambda ()
-       (scheduler-thread-set! scheduler (get-thread-id))
-       (let* ([resolution (scheduler-resolution scheduler)]
-              [expired-horizon (/ 0.5 resolution)]
-              [microseconds-to-sleep (exact (floor (/ 1e6 resolution)))])
-         (let loop ()
-           (when (scheduler-thread scheduler)
-             (process-events scheduler (+ (now scheduler) expired-horizon))
-             (usleep 0 microseconds-to-sleep)
-             (loop)))))))
+    (let ([token (list 'running)])
+      (scheduler-token-set! scheduler token)
+      (fork-thread
+       (lambda ()
+         (let* ([resolution (scheduler-resolution scheduler)]
+                [expired-horizon (/ 0.5 resolution)]
+                [microseconds-to-sleep (exact (floor (/ 1e6 resolution)))])
+           (let loop ()
+             (when (eq? token (scheduler-token scheduler))
+               (process-events scheduler (+ (now scheduler) expired-horizon))
+               (usleep 0 microseconds-to-sleep)
+               (loop))))))))
   ;; </start-scheduler>
 #+END_SRC
 
@@ -358,7 +451,7 @@ licensing.
   (define (init now) (set! *scheduler* (simple-scheduler now)))
   (define (start) (start-scheduler *scheduler*))
   (define (stop) (stop-scheduler *scheduler*))
-  (define (*schedule* t f . args) (schedule *scheduler* (make-event t f args)))
+  (define (*schedule* t f . args) (apply schedule *scheduler* t f args))
   (define (*now*) (now *scheduler*))
 #+END_SRC
 
@@ -408,8 +501,10 @@ licensing.
 
 ** Remote REPL
 
-NB. REPL is currently disabled as sockets library doesn't work on M1.
-To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
+NB. REPL server is not started by default, because it evaluates anything sent
+to its port. Call ~(repl:start-repl-server)~ after loading =ad-libitum.ss= to
+start it. =chez-sockets= used to fail on Apple Silicon with Racket's fork of
+Chez Scheme 9.5; it works with Chez Scheme 10.4.
 
    We need own repl server because music doesn't work in geiser repl for
    somewhat reason. The most universal solution would be to have REPL over
@@ -423,10 +518,14 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
    only thing required for it is to load =scheme/chez/geiser/geiser.ss= into the
    REPL thread.
 
-   First, let's create a TCP socket. Here we rely on assumption, that default
-   protocol is TCP.
+   First, let's create a TCP socket. Stream socket in the internet domain with
+   automatic protocol selection is TCP.
 
-*** TODO Ensure that protocol is TCP
+   REPL evaluates whatever it receives, therefore it's bound to localhost only.
+   That's not enough on its own: web page opened in your browser is able to send
+   HTTP request to any localhost port, and the body of such request could
+   contain Scheme forms. To close that hole connection is dropped if its first
+   message looks like an HTTP request. Don't expose REPL port to network.
 
 *** Blocking vs Async sockets
 
@@ -480,7 +579,8 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
     To actually accept new connections we are going to create new thread and
     just run infinite loop with =accept-socket= inside. Remember, our socket is
     non-blocking so we are to make polling to not eat all CPU by eager calls.
-    After accepting new connection we'll proceed it in new thread.
+    After accepting new connection we'll proceed it in new thread. Failed
+    =accept= is reported and must not kill the loop.
 
 #+NAME: accept-connections
 #+BEGIN_SRC scheme
@@ -490,10 +590,13 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
      (lambda ()
        (let loop ()
          (usleep 0 polling-microseconds)
-         (let-values ([(socket address) (sock:accept-socket repl-server-socket)])
-           (when socket
-             (printf "New REPL @ ~s\r\n" (sock:internet-address->string address))
-             (spawn-remote-repl socket address)))
+         (guard (e [else (printf "REPL accept error: ")
+                         (display-condition e)
+                         (newline)])
+           (let-values ([(socket address) (sock:accept-socket repl-server-socket)])
+             (when socket
+               (printf "New REPL @ ~s\r\n" (sock:internet-address->string address))
+               (spawn-remote-repl socket address))))
          (loop)))))
   ;; </accept-connections>
 #+END_SRC
@@ -505,7 +608,10 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
     poll socket for values. /50ms/ should be a reasonable polling delay to keep
     it responsive and not resource greedy at the same time. Also
     =receive-from-socket= require to limit maximum message length. Here /65k/ is
-    also is a kind of a guess. Chez Scheme operates UTF-8 strings and messages
+    also is a kind of a guess. TCP is a stream, not a sequence of messages, so a
+    form could arrive split into several chunks. We accumulate chunks until they
+    read as complete forms, but not beyond =max-pending-length= to not grow
+    without bound on garbage. Chez Scheme operates UTF-8 strings and messages
     are read as bytevectors from sockets, thus we need a transcoder to convert
     them back and forth. Let's put all these requirements to values:
 
@@ -514,8 +620,55 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
   ;; <spawn-remote-repl-options>
   (define polling-microseconds 50000)
   (define max-chunk-length 65536)
+  (define max-pending-length (* 16 max-chunk-length))
   (define code-tx (make-transcoder (utf-8-codec) (eol-style lf) (error-handling-mode replace)))
   ;; </spawn-remote-repl-options>
+#+END_SRC
+
+    Reading accumulated input either gives the list of complete forms, or
+    ='incomplete= if input ends in the middle of a form, or the condition if
+    input is malformed.
+
+#+NAME: repl-read-forms
+#+BEGIN_SRC scheme
+  ;; <repl-read-forms>
+  (define (bytevector-concat a b)
+    (let ([c (make-bytevector (+ (bytevector-length a) (bytevector-length b)))])
+      (bytevector-copy! a 0 c 0 (bytevector-length a))
+      (bytevector-copy! b 0 c (bytevector-length a) (bytevector-length b))
+      c))
+
+  ;; Chez Scheme reports truncated input as "unexpected end-of-file reading ..."
+  (define (incomplete-input? condition)
+    (let ([message (with-output-to-string
+                     (lambda () (display-condition condition)))]
+          [pattern "end-of-file"])
+      (let loop ([i 0])
+        (and (<= (+ i (string-length pattern)) (string-length message))
+             (or (string=? pattern
+                           (substring message i (+ i (string-length pattern))))
+                 (loop (+ i 1)))))))
+
+  (define (read-forms bytes)
+    (guard (e [(incomplete-input? e) 'incomplete]
+              [else e])
+      (let ([p (open-bytevector-input-port bytes code-tx)])
+        (let loop ([forms '()])
+          (let ([x (read p)])
+            (if (eof-object? x)
+                (reverse forms)
+                (loop (cons x forms))))))))
+
+  (define http-methods
+    '("GET " "POST " "PUT " "HEAD " "DELETE " "OPTIONS " "PATCH " "CONNECT " "TRACE "))
+
+  (define (http-request? bytes)
+    (let ([s (bytevector->string bytes code-tx)])
+      (exists (lambda (method)
+                (and (>= (string-length s) (string-length method))
+                     (string=? method (substring s 0 (string-length method)))))
+              http-methods)))
+  ;; </repl-read-forms>
 #+END_SRC
 
     Preparations are straightforward: define some helpers, send initial prompt,
@@ -525,15 +678,21 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 #+BEGIN_SRC scheme
   ;; <spawn-remote-repl>
   <<spawn-remote-repl-options>>
+  <<repl-read-forms>>
   (define (spawn-remote-repl socket address)
     (fork-thread
      (lambda ()
        (let* (
               <<repl-send-helpers>>
               )
-         (send-prompt)
-         <<repl-loop>>
-         ))))
+         (guard (e [else (printf "REPL error @ ~s: "
+                                 (sock:internet-address->string address))
+                         (display-condition e)
+                         (newline)
+                         (close-connection)])
+           (send-prompt)
+           <<repl-loop>>
+           )))))
   ;; </spawn-remote-repl>
 #+END_SRC
 
@@ -550,46 +709,72 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
   [send-prompt
    (lambda ()
      (call-with-send-port (lambda (p) (display "> " p))))]
+  [close-connection
+   (lambda ()
+     (printf "REPL @ ~s closed\r\n" (sock:internet-address->string address))
+     (guard (_ [else #f]) (sock:close-socket socket)))]
   ;; </repl-send-helpers>
 #+END_SRC
 
     Loop starts with polling delay. For simplicity it's constant and
-    unconditional in the beginning of every cycle. If socket is ready and
-    contains non-empty message then we do evaluation and send result back.
-    Reading from socket is implemented via ports, look at =chez-socket=
-    documentation for more info.
+    unconditional in the beginning of every cycle. Non-blocking socket returns
+    =#f= when there is nothing to read yet, and empty message when peer has
+    closed the connection, which is the moment to close our side and let the
+    thread finish. Received chunk is appended to pending input, and once pending
+    input reads as complete forms we evaluate them and send results back.
+    Malformed or too long input is reported to the client and discarded.
 
 #+NAME: repl-loop
 #+BEGIN_SRC scheme
   ;; <repl-loop>
-  (let loop ()
+  (let loop ([pending (make-bytevector 0)]
+             [first-message? #t])
     (usleep 0 polling-microseconds)
-    (let-values ([(request address)
-                  (sock:receive-from-socket socket max-chunk-length)])
-      (if (and request (positive? (bytevector-length request)))
-          (call-with-port
-           (open-bytevector-input-port request code-tx)
-           <<repl-read-eval-print>>
-           )
-          (loop))))
+    (let-values ([(chunk _) (sock:receive-from-socket socket max-chunk-length)])
+      (cond
+       [(not chunk) (loop pending first-message?)]
+       [(zero? (bytevector-length chunk)) (close-connection)]
+       [else
+        (let ([pending (bytevector-concat pending chunk)])
+          (if (and first-message? (http-request? pending))
+              (begin
+                (printf "REPL @ ~s: dropping HTTP request\r\n"
+                        (sock:internet-address->string address))
+                (close-connection))
+              (let ([forms (read-forms pending)])
+                (cond
+                 [(list? forms)
+                  <<repl-read-eval-print>>
+                  (loop (make-bytevector 0) #f)]
+                 [(and (eq? forms 'incomplete)
+                       (< (bytevector-length pending) max-pending-length))
+                  (loop pending #f)]
+                 [else
+                  (call-with-send-port
+                   (lambda (p)
+                     (if (condition? forms)
+                         (display-condition forms p)
+                         (display "input is too long" p))
+                     (newline p)))
+                  (send-prompt)
+                  (loop (make-bytevector 0) #f)]))))])))
   ;; </repl-loop>
 #+END_SRC
 
-    Our remote REPL supports multi-form messages, therefore we need inner loop to
-    read and process them one by one.
+    Our remote REPL supports multi-form messages, therefore we process them one
+    by one.
 
 #+NAME: repl-read-eval-print
 #+BEGIN_SRC scheme
   ;; <repl-read-eval-print>
-  (lambda (p)
-    (do ([x (read p) (read p)])
-        ((eof-object? x))
-      (printf "> ~s\r\n" x)
-      (call-with-send-port
-       <<repl-eval-print>>
-       ))
-    (send-prompt)
-    (loop))
+  (for-each
+   (lambda (x)
+     (printf "> ~s\r\n" x)
+     (call-with-send-port
+      <<repl-eval-print>>
+      ))
+   forms)
+  (send-prompt)
   ;; </repl-read-eval-print>
 #+END_SRC
 
@@ -641,8 +826,6 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
   ;; </repl-print>
 #+END_SRC
 
-*** TODO Stop loop and close socket on disconnect
-
 *** Start REPL server
 
 #+NAME: start-repl-server
@@ -656,7 +839,7 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 * Core
 
   Woohoo! Naive [[Kernel]] draft is here and we could start to explore Core basics
-  of Sound. At this point Ad Libitum splits into into interwinded parts: the
+  of Sound. At this point Ad Libitum splits into two intertwined parts: the
   framework and the book. In the framework we are going to grow all necessary
   instruments for live coding. In the book we are going to use those instruments
   to experiment with sound.
@@ -817,7 +1000,7 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 (define~ unit 1.0)
 #+END_SRC
 
-   Another useful syntax sugar is for referrign and setting vector element
+   Another useful syntax sugar is for referring and setting vector element
    corresponding to the current channel. It is very common pattern to store
    signal state in vector on per-channel basis.
 
@@ -886,7 +1069,7 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
          #'(signal time channel))]))
 #+END_SRC
 
-   There is a need trick to increase performance w/o breaching abstraction. If
+   There is a neat trick to increase performance w/o breaching abstraction. If
    you have composite signal which you are sure produces same samples for every
    channel then you can build composite signal as usual, but wrap it in =mono=
    in the end to reduce load.
@@ -903,9 +1086,19 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
   ;; </mono>
 #+END_SRC
 
+   The same caveat applies to most stateful signals (=mono=, =window=, filters,
+   =echo=, =transition=; =dynamic-phasor= below is protected): each assumes to be called exactly
+   once per sample per channel, with channels in order. If two consumers share
+   the same stateful signal instance, it advances twice per sample. Build a
+   separate instance per consumer instead.
+
    Let's use it in our phasor signal. Phasor is used so frequently that we want
    to provide a small optimization for the case when frequency is known to be
    constant.
+
+   Both =frequency= and =phase0= could be given either as numbers or as
+   signals. Static phasor is used only when both are numbers, otherwise numbers
+   are lifted to constant signals and dynamic phasor is used.
 
    Note that =dynamic-phasor= relies on being called sample by sample. Skipping
    samples is okay-ish (it's like pausing phasor), but calling the same phasor
@@ -935,16 +1128,19 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
   (define~ (static-phasor frequency phase0)
     (-> time (* frequency) (+ phase0) (mod 1.0)))
 
+  (define (->signal x)
+    (if (number? x)
+        (constant (inexact x))
+        x))
+
   (define phasor
     (case-lambda
       [(frequency phase0)
-       (if (number? frequency)
-           (static-phasor frequency phase0)
-           (dynamic-phasor frequency phase0))]
+       (if (and (number? frequency) (number? phase0))
+           (static-phasor (inexact frequency) (inexact phase0))
+           (dynamic-phasor (->signal frequency) (->signal phase0)))]
       [(frequency)
-       (if (number? frequency)
-           (static-phasor frequency 0.0)
-           (dynamic-phasor frequency ∅))]))
+       (phasor frequency 0.0)]))
 
   (alias /// phasor)
   ;; </phasor>
@@ -1018,7 +1214,7 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
       [(pulse-width frequency phase0)
        (pulse pulse-width (phasor frequency phase0))]
       [(pulse-width frequency)
-       (pulse pulse-width (phasor frequency ∅))]))
+       (pulse pulse-width (phasor frequency))]))
   (define tri/// (∘ tri phasor))
   (define saw/// (∘ saw phasor))
   (define sampler///
@@ -1126,37 +1322,42 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 
    Two more parameter required to apply envelope in real performance: note's
    moments of start and end. To make envelope generic and open for crazy
-   experiments all 6 parameters are going to be signals:
+   experiments all 6 parameters are going to be signals.
+
+   Note can be released before it reaches sustain phase. Release must start
+   from the level envelope has at the moment of note off, otherwise level jumps
+   to sustain and we hear a click. Envelope is a pure function of time, so we
+   just compute note on level at =end=.
 
 #+NAME: adsr
 #+BEGIN_SRC scheme
   ;; <adsr>
+  (define (adsr-note-on-level Δt a d s)
+    (cond
+     [(negative? Δt) 0.0]
+     [(and (positive? a) (< Δt a)) (/ Δt a)]
+     [else
+      (let ([Δt (- Δt a)])
+        (if (and (positive? d) (< Δt d))
+            (- 1.0 (* (- 1.0 s) (/ Δt d)))
+            s))]))
+
   (define~ (adsr start end attack decay sustain release)
-    (let ([end (<~ end)])
+    (let ([start (<~ start)]
+          [end (<~ end)]
+          [a (<~ attack)]
+          [d (<~ decay)]
+          [s (<~ sustain)])
       (if (<= end time)
           ;; NOTE OFF
           (let ([Δt (- time end)]
                 [r (<~ release)])
-            (if (and (positive? r)
-                     (<= Δt r))
-                (* (- 1.0 (/ Δt r)) (<~ sustain))
+            (if (and (positive? r) (< Δt r))
+                (* (- 1.0 (/ Δt r))
+                   (adsr-note-on-level (- end start) a d s))
                 0.0))
           ;; NOTE ON
-          (let ([start (<~ start)])
-            (if (<= start time)
-                (let ([Δt (- time start)]
-                      [a (<~ attack)])
-                  (if (and (positive? a)
-                           (<= Δt a))
-                      (/ Δt a)
-                      (let ([Δt (- Δt a)]
-                            [d (<~ decay)]
-                            [s (<~ sustain)])
-                        (if (and (positive? d)
-                                 (<= Δt d))
-                            (- 1.0 (* (- 1.0 s) (/ Δt d)))
-                            s))))
-                0.0)))))
+          (adsr-note-on-level (- time start) a d s))))
   ;; </adsr>
 #+END_SRC
 
@@ -1169,8 +1370,8 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
     (let* ([start (live-value start)]
            [end (live-value end)]
            [freq (live-value freq)]
-           [osc (sine-wave (phasor freq))]
-           [env (adsr start end (~< a) (~< d) (~< s) (~< r))])
+           [osc (osc:sine (osc:phasor freq))]
+           [env (env:adsr start end (~< a) (~< d) (~< s) (~< r))])
       (*~ env osc)))
 
   (define (make-play-note start end frequency)
@@ -1183,7 +1384,7 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
   ;; (define end 1.0)
   ;; (define frequency 440.0)
 
-  ;; (define inst (simple-intrument 'start 'end 'frequency 0.3 0.5 0.8 1.0))
+  ;; (define inst (simple-instrument 'start 'end 'frequency 0.3 0.5 0.8 1.0))
   ;; (define play-note (make-play-note 'start 'end 'frequency))
 
   ;; (sound:set-dsp! (live-signal 'inst))
@@ -1245,11 +1446,15 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
     (* a Δx))
 
   (define (quadratic-curve a Δx)
+    (* a a Δx))
+
+  (define (quartic-curve a Δx)
     (* (expt a 4.0) Δx))
 
   (define instant-transition (cut transition instant-curve unit <>))
   (define linear-transition (cut transition linear-curve <> <>))
   (define quadratic-transition (cut transition quadratic-curve <> <>))
+  (define quartic-transition (cut transition quartic-curve <> <>))
   ;; </transition>
 #+END_SRC
 
@@ -1257,11 +1462,20 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 
   Metronome is a mean to align scheduling with some periodic beat.
 
+  =time->beat= gives the number of the beat which is playing at =time=, and
+  =next-beat= gives the time of the beat right after it. Scheduler runs events
+  slightly ahead of their time (see =expired-horizon=), so a callback scheduled
+  exactly on a beat may observe =now= a couple of milliseconds before that
+  beat. =*beat-tolerance*= (in seconds) absorbs that, otherwise such callback
+  would see the previous beat and reschedule itself onto the same beat again.
+
 #+NAME: beat
 #+BEGIN_SRC scheme
   ;; <beat>
+  (define *beat-tolerance* 0.01)
+
   (define (time->beat time bpm)
-    (-> time (* bpm) (/ 60) (round)))
+    (-> time (+ *beat-tolerance*) (* bpm) (/ 60) (floor)))
 
   (define (beat->time beat bpm)
     (-> beat (* 60) (/ bpm)))
@@ -1346,6 +1560,9 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 * Std
 
 ** FFT
+
+   Not implemented yet.
+
 ** Filters
 
 #+NAME: delay
@@ -1362,20 +1579,25 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
   (define *max-line-duration-slow* 10)
   (define *max-line-duration-fast* 1)
 
+  ;; delay is clamped to [1 sample, max-line-duration)
   (define (make-echo max-line-duration)
     (λ (delay feedback signal)
-      (let ([line-size (* max-line-duration *sample-rate*)]
-            [lines (make-channel-vector)]
-            [cursor -1])
+      (let* ([line-size (exact (ceiling (* max-line-duration *sample-rate*)))]
+             [lines (make-channel-vector)]
+             [cursor -1])
         (do ([channel 0 (+ channel 1)])
             ((= channel *channels*) 0)
           (channel-set! lines (make-vector line-size 0.0)))
         (~<
-         (when(zero? channel)
+         (when (zero? channel)
            (set! cursor (mod (+ cursor 1) line-size)))
          (let ([line (channel-ref lines)]
                [x (<~ signal)]
-               [delay (flonum->fixnum (round (* (<~ delay) *sample-rate*)))]
+               [delay (-> (<~ delay)
+                          (* *sample-rate*)
+                          (round)
+                          (exact)
+                          (clamp 1 (- line-size 1)))]
                [feedback (<~ feedback)])
            (let* ([i (mod (+ line-size (- cursor delay)) line-size)]
                   [y (vector-ref line i)]
@@ -1526,7 +1748,7 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
       (let ([signal (apply mix (map first voices))]
             [play-note
              (λ args
-               (apply (second (vector-ref voices cursor)) args)
+               (apply (second (list-ref voices cursor)) args)
                (set! cursor (mod (+ cursor 1) n)))])
         (values signal play-note))))
   ;; </polyphony>
@@ -1568,8 +1790,10 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
   (define minor-second-interval (expt chromatic-scale-half-step 1))
   (define minor-third-interval (expt chromatic-scale-half-step 3))
   (define minor-sixth-interval (expt chromatic-scale-half-step 8))
-  (define minor-seventh-interval (expt chromatic-scale-half-step 11))
-  (define triton-interval (expt chromatic-scale-half-step 11))
+  (define minor-seventh-interval (expt chromatic-scale-half-step 10))
+  (define tritone-interval (expt chromatic-scale-half-step 6))
+  ;; old misspelled name
+  (alias triton-interval tritone-interval)
   ;; </intervals>
 #+END_SRC
 
@@ -1594,9 +1818,8 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 #+BEGIN_SRC scheme
   ;; <pattern>
   (define (play-pattern pattern sound beat)
-    (let ([n (length pattern)])
-      (when (positive? (choice pattern (exact beat)))
-        (sound))))
+    (when (positive? (choice pattern (exact beat)))
+      (sound)))
   ;; </pattern>
 #+END_SRC
 
@@ -1630,25 +1853,38 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
       [(= type pm:*midi-cc*) (*on-cc* timestamp data1 data2 channel)]
       [else (printf "Unsupported event type: ~s\r\n" type)]))
 
+  <<report-error>>
+
   (define (make-safe-process-event timestamp)
     (lambda args
-      (guard (_ [else #f]) (apply process-event timestamp args))))
+      (guard (e [else (report-error "MIDI handler" e)])
+        (apply process-event timestamp args))))
 
+  ;; polling reschedules itself first, so failed poll doesn't stop it;
+  ;; it finishes once `stop' has dropped stream and scheduler
   (define (process-events)
-    (let ([timestamp (scheduler:now *scheduler*)])
-      (when (pm:poll *stream*)
-        (pm:read *stream* (make-safe-process-event timestamp)))
-      (scheduler:schedule *scheduler*
-                          (+ timestamp *polling-cycle*)
-                          process-events)))
+    (let ([scheduler *scheduler*]
+          [stream *stream*])
+      (when (and scheduler stream)
+        (let ([timestamp (scheduler:now scheduler)])
+          (scheduler:schedule scheduler
+                              (+ timestamp *polling-cycle*)
+                              process-events)
+          (when (pm:poll stream)
+            (pm:read stream (make-safe-process-event timestamp)))))))
 
-  (define (start now)
-    (unless *stream*
-      (pm:init)
-      (set! *stream* (pm:open-input 0))
-      (set! *scheduler* (scheduler:simple-scheduler now))
-      (scheduler:start-scheduler *scheduler*)
-      (process-events)))
+  ;; MIDI is polled by its own scheduler thread, so slow user callbacks in the
+  ;; main scheduler don't delay controller input
+  (define start
+    (case-lambda
+      [(now) (start now 0)]
+      [(now device-id)
+       (unless *stream*
+         (pm:init)
+         (set! *stream* (pm:open-input device-id))
+         (set! *scheduler* (scheduler:simple-scheduler now))
+         (scheduler:start-scheduler *scheduler*)
+         (process-events))]))
 
   (define (stop)
     (when *stream*
@@ -1683,6 +1919,17 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
   ;; </add-library-directories>
 #+END_SRC
 
+  Garbage collector and compiler settings tuned for live audio. Optimize level 2
+  is still safe (unlike 3). They have to be applied before Ad Libitum libraries
+  are imported, because Chez Scheme compiles libraries at import.
+
+#+NAME: voodoo-settings
+#+BEGIN_SRC scheme
+  (collect-maximum-generation 6)
+  (collect-generation-radix 2)
+  (optimize-level 2)
+#+END_SRC
+
   Also let's define several useful aliases and finally start our services:
 
 #+NAME: ad-libitum-init
@@ -1701,6 +1948,7 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
   (sound:start)
   (scheduler:init now)
   (scheduler:start)
+  ;; see "Remote REPL" section before enabling
   ;; (repl:start-repl-server)
   ;; </ad-libitum-init>
 #+END_SRC
@@ -1765,14 +2013,14 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 #+BEGIN_SRC scheme :tangle ad-libitum.ss :noweb yes :mkdirp yes :paddle no
   <<add-library-directories>>
 
-  (import (ad-libitum common))
-
-  (voodoo)
+  ;; must precede the first import: libraries are compiled when imported
+  <<voodoo-settings>>
 
   (import (chezscheme)
           (srfi s1 lists)
           (srfi s26 cut)
           (srfi s42 eager-comprehensions)
+          (ad-libitum common)
           (ad-libitum signal)
           (prefix (ad-libitum control) ctrl:)
           (prefix (ad-libitum oscillator) osc:)
@@ -1812,10 +2060,7 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
     (alias *channels* sound:*channels*)
 
     (define (voodoo)
-      (collect-maximum-generation 6)
-      (collect-generation-radix 2)
-      ;; (eval-when (compile) (optimize-level 3))
-      (optimize-level 2)
+      <<voodoo-settings>>
       )
 
     ;; symbols
@@ -1920,7 +2165,8 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 #+BEGIN_SRC scheme :tangle ad-libitum/envelope.ss :noweb yes :mkdirp yes :paddle no
   (library (ad-libitum envelope (1))
     (export adsr impulse
-            transition instant-transition linear-transition quadratic-transition
+            transition instant-transition linear-transition
+            quadratic-transition quartic-transition
             )
     (import (chezscheme)
             (srfi s26 cut)
@@ -1947,7 +2193,9 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
             perfect-octave-interval
             minor-second-interval
             minor-third-interval
-            minor-second-interval
+            minor-sixth-interval
+            minor-seventh-interval
+            tritone-interval
             triton-interval
             chromatic-scale
             pentatonic-scale
@@ -1980,7 +2228,7 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 #+NAME: instrument.ss
 #+BEGIN_SRC scheme :tangle ad-libitum/instrument.ss :noweb yes :mkdirp yes :paddle no
   (library (ad-libitum instrument (1))
-    (export make-polyphony)
+    (export make-polyphony make-static-polyphony)
     (import (chezscheme)
             (only (srfi s1 lists) first second)
             (srfi s42 eager-comprehensions)
@@ -2015,7 +2263,8 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 #+NAME: metro.ss
 #+BEGIN_SRC scheme :tangle ad-libitum/metro.ss :noweb yes :mkdirp yes :paddle no
   (library (ad-libitum metro (1))
-    (export metro *metro* *beat* play-pattern time->beat beat->time set-bpm!)
+    (export metro *metro* *beat* play-pattern time->beat beat->time next-beat
+            set-bpm!)
     (import (chezscheme)
             (ad-libitum common)
             (only (ad-libitum sound) now)
@@ -2085,8 +2334,14 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
 
 ** Tests
 
+   Tests don't need audio device: run them with =make test=, which sets
+   =AD_LIBITUM_NO_AUDIO=. Every test file is a standalone script which exits
+   with non-zero status on failure.
+
 #+NAME: test-runner.ss
 #+BEGIN_SRC  scheme :tangle ad-libitum/test-runner.ss :noweb yes :mkdirp yes :paddle no
+  <<add-library-directories>>
+
   (import
    (chezscheme)
    (srfi s42 eager-comprehensions)
@@ -2095,79 +2350,283 @@ To enable it back uncomment ~(repl:start-repl-server)~ in ~ad-libitum-init~.
    (ad-libitum signal)
    )
 
+  (define (ad-libitum-on-test-end runner)
+    (let ((kind (test-result-ref runner 'result-kind)))
+      (when (memq kind '(fail xpass))
+        (let* ((results (test-result-alist runner))
+               (test-name (assq 'test-name results))
+               (expected-value (assq 'expected-value results))
+               (actual-value (assq 'actual-value results)))
+          (display (if (eq? kind 'xpass) "XPASS" "FAIL"))
+          (when test-name
+            (display " ")
+            (display (cdr test-name)))
+          (newline)
+          (when expected-value
+            (printf "  Expected: ~s\n" (cdr expected-value)))
+          (when actual-value
+            (printf "  Actual:   ~s\n" (cdr actual-value)))))))
 
-  (define (test-on-test-end-simple runner)
-    (let ((log (test-runner-aux-value runner))
-          (kind (test-result-ref runner 'result-kind)))
-      (if (memq kind '(fail xpass))
-          (let* ((results (test-result-alist runner))
-                 (source-file (assq 'source-file results))
-                 (source-line (assq 'source-line results))
-                 (test-name (assq 'test-name results))
-                 (expected-value (assq 'expected-value results))
-                 (actual-value (assq 'actual-value results))
-                 )
-            (if (or source-file source-line)
-                (begin
-                  (if source-file (display (cdr source-file)))
-                  (display ":")
-                  (if source-line (display (cdr source-line)))
-                  (display ": ")))
-            (display (if (eq? kind 'xpass) "XPASS" "FAIL"))
-            (if test-name
-                (begin
-                  (display " ")
-                  (display (cdr test-name))))
-            (newline)
-            (printf "Expected: ~s\r\nActual: ~s\r\n"
-                    (cdr expected-value)
-                    (cdr actual-value))))
-      (if (output-port? log)
-          (begin
-            (display "Test end:" log)
-            (newline log)
-            (let loop ((list (test-result-alist runner)))
-              (if (pair? list)
-                  (let ((pair (car list)))
-                    ;; Write out properties not written out by on-test-begin.
-                    (if (not (memq (car pair)
-                                   '(test-name source-file source-line source-form)))
-                        (%test-write-result1 pair log))
-                    (loop (cdr list)))))))))
-
-  (define (my-test-runner)
+  (define *runner*
     (let ((runner (test-runner-simple)))
       (test-runner-reset runner)
-      ;; (test-runner-on-group-begin! runner test-on-group-begin-simple)
-      ;; (test-runner-on-group-end! runner test-on-group-end-simple)
-      ;; (test-runner-on-final! runner test-on-final-simple)
-      ;; (test-runner-on-test-begin! runner test-on-test-begin-simple)
-      (test-runner-on-test-end! runner test-on-test-end-simple)
-      ;; (test-runner-on-bad-count! runner test-on-bad-count-simple)
-      ;; (test-runner-on-bad-end-name! runner test-on-bad-end-name-simple)
+      (test-runner-on-test-end! runner ad-libitum-on-test-end)
       runner))
 
-  (test-runner-current (my-test-runner))
+  (test-runner-current *runner*)
+
+  (define (finish-tests)
+    (exit (if (zero? (+ (test-runner-fail-count *runner*)
+                        (test-runner-xpass-count *runner*)))
+              0
+              1)))
+
+  ;; feed signal sample by sample to every channel in order, like audio
+  ;; callback does, and collect channel 0
+  (define (render signal n)
+    (let ([out (make-vector n 0.0)])
+      (do-ec (: i n)
+             (: channel *channels*)
+             (let ([x (signal (/ (inexact i) *sample-rate*) channel)])
+               (when (zero? channel)
+                 (vector-set! out i x))))
+      out))
+
+  (define (vector-max-difference distance a b)
+    (fold-ec 0.0 (: i (vector-length a))
+             (distance (vector-ref a i) (vector-ref b i))
+             max))
+
+  (define (difference a b) (abs (- a b)))
+
+  (define (sleep-ms ms)
+    (sleep (make-time 'time-duration (* ms 1000000) 0)))
 #+END_SRC
 
 #+NAME: test-oscillator.ss
 #+BEGIN_SRC  scheme :tangle ad-libitum/test-oscillator.ss :noweb yes :mkdirp yes :paddle no
-  (import (ad-libitum oscillator))
-
   (load "ad-libitum/test-runner.ss")
 
-  (test-group
-   "phasor"
+  (import (ad-libitum oscillator))
 
-   (let ([phase0 (~< 0.25)]
-         [antiphase0 (~< 0.75)])
-     (do-ec
-      (:real-range frequency 0.0 440.0 1.23456)
-      (:real-range time 0.0 1.0 0.001)
-      (: channel 2)
-      (test-approximate "antiphase"
-        0.0
-        (+ ((sine (phasor (~< frequency) phase0)) time channel)
-           ((sine (phasor (~< frequency) antiphase0)) time channel))
-        1e-14))))
+  ;; phases 0.999 and 0.001 are close
+  (define (phase-distance a b)
+    (let ([d (abs (- a b))])
+      (min d (- 1.0 d))))
+
+  (test-group
+   "oscillator"
+
+   (test-approximate "static phasor" 0.75 ((phasor 1.0 0.25) 0.5 0) 1e-12)
+   (test-approximate "static phasor wraps" 0.5 ((phasor 2.0) 0.75 0) 1e-12)
+
+   (test-approximate "dynamic phasor follows static" 0.0
+     (vector-max-difference phase-distance
+                            (render (phasor (constant 441.0)) 1000)
+                            (render (phasor 441.0) 1000))
+     1e-9)
+
+   (test-approximate "shared dynamic phasor doesn't run faster" 0.0
+     (vector-max-difference phase-distance
+                            (render (let ([p (phasor (constant 441.0))])
+                                      (~< (<~ p) (<~ p)))
+                                    1000)
+                            (render (phasor 441.0) 1000))
+     1e-9)
+
+   (test-approximate "numeric frequency with signal phase" 0.25
+     ((phasor 1.0 (constant 0.25)) 0.0 0)
+     1e-12)
+
+   (test-approximate "signal frequency with numeric phase" 0.25
+     ((phasor (constant 1.0) 0.25) 0.0 0)
+     1e-12)
+
+   (test-equal "pulse/// with numeric frequency" 1.0
+     ((pulse/// (constant 0.5) 440.0) 0.0 0))
+
+   (test-approximate "sine/// with signal phase" 1.0
+     ((sine/// 440.0 (constant 0.25)) 0.0 0)
+     1e-12)
+
+   (test-approximate "sampler plays unrolled table" 0.0
+     (vector-max-difference difference
+                            (render (sampler/// (unroll (sine/// 441.0) 441.0) 441.0) 300)
+                            (render (sine/// 441.0) 300))
+     1e-6))
+
+  (finish-tests)
+#+END_SRC
+
+#+NAME: test-envelope.ss
+#+BEGIN_SRC  scheme :tangle ad-libitum/test-envelope.ss :noweb yes :mkdirp yes :paddle no
+  (load "ad-libitum/test-runner.ss")
+
+  (import (ad-libitum envelope))
+
+  (define (max-step v)
+    (fold-ec 0.0 (: i 1 (vector-length v))
+             (abs (- (vector-ref v i) (vector-ref v (- i 1))))
+             max))
+
+  (test-group
+   "envelope"
+
+   (let ([env (adsr (constant 0.0) (constant 10.0)
+                    (constant 1.0) (constant 1.0) (constant 0.5) (constant 1.0))])
+     (test-approximate "before start" 0.0 (env -1.0 0) 1e-12)
+     (test-approximate "attack" 0.5 (env 0.5 0) 1e-12)
+     (test-approximate "decay" 0.75 (env 1.5 0) 1e-12)
+     (test-approximate "sustain" 0.5 (env 5.0 0) 1e-12)
+     (test-approximate "release" 0.25 (env 10.5 0) 1e-12)
+     (test-approximate "after release" 0.0 (env 12.0 0) 1e-12))
+
+   ;; note off at 0.1s, in the middle of 1s attack
+   (let ([env (adsr (constant 0.0) (constant 0.1)
+                    (constant 1.0) (constant 0.2) (constant 0.8) (constant 1.0))])
+     (test-approximate "release starts from current level" 0.1 (env 0.1 0) 1e-12)
+     (test-assert "early release has no click"
+       (< (max-step (render env 66150)) 1e-3)))
+
+   (let ([at-half (lambda (make-transition)
+                    (let ([t (make-transition (constant 1.0) (constant 1.0))])
+                      (t 0.0 0)
+                      (t 0.5 0)))])
+     (test-approximate "linear transition" 0.5 (at-half linear-transition) 1e-12)
+     (test-approximate "quadratic transition" 0.25 (at-half quadratic-transition) 1e-12)
+     (test-approximate "quartic transition" 0.0625 (at-half quartic-transition) 1e-12)))
+
+  (finish-tests)
+#+END_SRC
+
+#+NAME: test-filter.ss
+#+BEGIN_SRC  scheme :tangle ad-libitum/test-filter.ss :noweb yes :mkdirp yes :paddle no
+  (load "ad-libitum/test-runner.ss")
+
+  (import (prefix (ad-libitum filter) filter:))
+
+  (test-group
+   "filter"
+
+   ;; exact delay value used to raise in flonum->fixnum
+   (let* ([impulse (~< (if (= time 0.0) 1.0 0.0))]
+          [echo (filter:echo (constant (/ 10 *sample-rate*)) (constant 0.5) impulse)]
+          [out (render echo 25)])
+     (test-approximate "echo dry signal" 1.0 (vector-ref out 0) 1e-12)
+     (test-approximate "echo silence between repeats" 0.0 (vector-ref out 5) 1e-12)
+     (test-approximate "echo first repeat" 0.5 (vector-ref out 10) 1e-12)
+     (test-approximate "echo second repeat" 0.25 (vector-ref out 20) 1e-12))
+
+   (test-approximate "echo delay is clamped to line" 1.0
+     ((filter:echo (constant 100.0) (constant 0.5) unit) 0.0 0)
+     1e-12)
+
+   (let ([out (render (filter:lpf (constant 100.0) unit) 44100)])
+     (test-approximate "lpf passes DC" 1.0 (vector-ref out 44099) 1e-6))
+
+   (let ([out (render (filter:hpf (constant 100.0) unit) 44100)])
+     (test-approximate "hpf blocks DC" 0.0 (vector-ref out 44099) 1e-6)))
+
+  (finish-tests)
+#+END_SRC
+
+#+NAME: test-metro.ss
+#+BEGIN_SRC  scheme :tangle ad-libitum/test-metro.ss :noweb yes :mkdirp yes :paddle no
+  (load "ad-libitum/test-runner.ss")
+
+  (import (ad-libitum metro))
+
+  (test-group
+   "metro"
+
+   (test-equal "beat playing at time" 0.0 (time->beat 0.6 60.0))
+   (test-equal "next beat is not skipped" 1.0 (next-beat 0.6 60.0))
+   (test-equal "early callback sees its own beat" 1.0 (time->beat 0.995 60.0))
+   (test-equal "early callback schedules the following beat" 2.0 (next-beat 0.995 60.0))
+   (test-equal "tempo" 3.0 (time->beat 1.5 120.0)))
+
+  (finish-tests)
+#+END_SRC
+
+#+NAME: test-scale.ss
+#+BEGIN_SRC  scheme :tangle ad-libitum/test-scale.ss :noweb yes :mkdirp yes :paddle no
+  (load "ad-libitum/test-runner.ss")
+
+  (import (ad-libitum scale))
+
+  (define (semitones ratio) (* 12.0 (log ratio 2.0)))
+
+  (test-group
+   "scale"
+
+   (test-approximate "minor sixth" 8.0 (semitones minor-sixth-interval) 1e-9)
+   (test-approximate "minor seventh" 10.0 (semitones minor-seventh-interval) 1e-9)
+   (test-approximate "major seventh" 11.0 (semitones major-seventh-interval) 1e-9)
+   (test-approximate "tritone" 6.0 (semitones tritone-interval) 1e-9)
+   (test-approximate "scale starts on base" 440.0 (car (make-scale 440.0 major-scale)) 1e-9)
+   (test-approximate "major third in major scale"
+     (* 440.0 third-interval) (caddr (make-scale 440.0 major-scale)) 1e-9))
+
+  (finish-tests)
+#+END_SRC
+
+#+NAME: test-scheduler.ss
+#+BEGIN_SRC  scheme :tangle ad-libitum/test-scheduler.ss :noweb yes :mkdirp yes :paddle no
+  (load "ad-libitum/test-runner.ss")
+
+  (import (prefix (ad-libitum scheduler) scheduler:))
+
+  (define (make-test-scheduler)
+    (scheduler:simple-scheduler (lambda () 0.0)))
+
+  (test-group
+   "scheduler"
+
+   (let ([s (make-test-scheduler)]
+         [counter 0])
+     (scheduler:start-scheduler s)
+     (scheduler:stop-scheduler s)
+     (sleep-ms 50)
+     (scheduler:schedule s 0.0 (lambda () (set! counter (+ counter 1))))
+     (sleep-ms 50)
+     (test-equal "stop right after start is not lost" 0 counter))
+
+   (let ([s (make-test-scheduler)]
+         [counter 0])
+     (scheduler:start-scheduler s)
+     (scheduler:start-scheduler s)
+     (sleep-ms 20)
+     (scheduler:stop-scheduler s)
+     (sleep-ms 50)
+     (scheduler:schedule s 0.0 (lambda () (set! counter (+ counter 1))))
+     (sleep-ms 50)
+     (test-equal "restart doesn't leave old loop running" 0 counter))
+
+   (let ([s (make-test-scheduler)]
+         [ran '()])
+     (scheduler:start-scheduler s)
+     (scheduler:schedule s 0.0 (lambda () (error 'test "expected failure")))
+     (scheduler:schedule s 0.0 (lambda () (set! ran (cons 'ok ran))))
+     (sleep-ms 50)
+     (scheduler:stop-scheduler s)
+     (test-equal "failing event doesn't stop others" '(ok) ran))
+
+   (let ([s (make-test-scheduler)]
+         [scheduled? #f]
+         [observed? 'not-run])
+     (scheduler:start-scheduler s)
+     (scheduler:schedule
+      s 0.0
+      (lambda ()
+        (fork-thread
+         (lambda ()
+           (scheduler:schedule s 1e9 void)
+           (set! scheduled? #t)))
+        (sleep-ms 100)
+        (set! observed? scheduled?)))
+     (sleep-ms 200)
+     (scheduler:stop-scheduler s)
+     (test-equal "running callback doesn't block scheduling" #t observed?)))
+
+  (finish-tests)
 #+END_SRC
